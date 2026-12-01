@@ -1,0 +1,51 @@
+00:00 +0: loading /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart
+00:00 +0: /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 自动聚焦只在入场和旧键盘退场完成后执行 inset=0.0
+00:01 +1: /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 自动聚焦只在入场和旧键盘退场完成后执行 inset=300.0
+00:01 +2: /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 入场中关闭不会迟到聚焦，重新打开有独立过渡状态
+00:01 +3: /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 旧键盘退场期间面板尺寸稳定且单向入场
+00:01 +4: /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 入场完成但旧键盘尚未隐藏时不回落，之后的新键盘当帧避让
+00:01 +5: /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 带输入的父弹窗打开子菜单时重新隔离键盘，关闭子菜单不提前完成Future
+00:02 +6: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: (setUpAll)
+00:02 +6: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: empty paragraph converts to a heading and preserves block id
+00:02 +7: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: non-empty paragraph inserts a new list block after it
+00:02 +8: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: empty paragraph converts to an unchecked todo block
+00:02 +9: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: URL-backed blocks leave an editable paragraph caret after insertion
+00:02 +10: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: URL-backed insertion rejects unsafe or incomplete URLs
+00:02 +11: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: more directly creates a 2x2 table without a dialog and undo removes it
+00:04 +12: /System/Volumes/Data/workspace/cses_editor/test/resource_edit_menu_test.dart: 默认开启
+00:04 +13: /System/Volumes/Data/workspace/cses_editor/test/resource_edit_menu_test.dart: 默认开启
+00:04 +14: /System/Volumes/Data/workspace/cses_editor/test/entity_mention_sheet_title_test.dart: meeting 面板标题单行省略 title=
+00:04 +15: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:04 +16: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:04 +17: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:04 +18: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:04 +19: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:04 +20: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:04 +21: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:05 +22: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts a link URL and restores the trailing caret
+00:05 +23: /System/Volumes/Data/workspace/cses_editor/test/entity_mention_sheet_title_test.dart: doc 面板标题单行省略 title=
+00:05 +24: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus selection focuses an inserted block after existing text
+00:05 +25: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus selection focuses an inserted block after existing text
+00:05 +26: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus selection focuses an inserted block after existing text
+00:05 +27: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts code from empty text and restores its caret
+00:05 +28: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus sheet inserts code from non-empty text and restores its caret
+00:05 +29: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus code entry follows its source after a remote insertion
+00:06 +30: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: plus code entry rejects permission revoked while the sheet is open
+00:06 +31: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: H menu converts the selected block to todo
+00:06 +32: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: host keyboard action can show only its icon and still run
+00:06 +33: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: keyboard bar and open menu follow the app brightness
+00:06 +34: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: menus stay above and close together with the keyboard
+00:06 +35: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: typing and newline keep the editor toolbar active
+00:07 +36: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: tapping a middle empty paragraph requests the Android keyboard
+00:07 +37: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: Aa owns color and H owns all block-list actions
+00:07 +38: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: primary T progressively reveals H4 through H6 and resets
+00:07 +39: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: T reveals a deep current heading and its next level
+00:08 +40: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: Aa applies and displays an inline background color
+00:08 +41: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: Aa menu applies mutually exclusive superscript and subscript
+00:08 +42: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: inline style persists until manual toggle or paragraph switch
+00:08 +43: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: entering a paragraph initializes Aa from caret formatting
+00:08 +44: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: quote colors change independently and can be cleared and undone
+00:08 +45: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: block layout supports justify and distributed with undo
+00:09 +46: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: block layout menu aligns and indents list blocks
+00:09 +47: /System/Volumes/Data/workspace/cses_editor/test/editor_shortcut_toolbar_test.dart: (tearDownAll)
+00:09 +47: All tests passed!

@@ -1,0 +1,13 @@
+键盘加号添加块弹窗：真机检查与待确认方案
+日期：2026-12-01（Asia/Shanghai）
+设备：HONOR MTN-AN00，Android 16，1200×2640，density 520。
+运行：cses.jqdl 执行 flutter run --no-pub -d A92G6R5704004108，Debug 构建、安装、启动成功；解析 cses_editor 为本地工作区。
+复现：互生 -> 今日成果导向 -> 点击正文唤起键盘 -> 点击键盘工具栏加号。未输入正文、选择块或保存业务数据。
+证据：transition.mp4 为重新安装当前版本后的本轮录屏；frames.png 从 0.8 秒起按 20fps 抽取，按行从左到右阅读。
+现象：面板先位于键盘上方，键盘消失后底部仍有明显留白，随后面板顶部和高度再次变化并落到底部。
+源码：editor_shortcut_toolbar.dart 的 _EditorModalSession 发出关闭键盘请求并取消焦点后，showEditorAddBlockSheet 立即 push 路由。
+CollabBottomSheet 同时将 viewInsets.bottom 用于 AnimatedPadding（120ms）及最大高度计算。前者插值变化，后者随 inset 重算，叠加路由入场，产生过渡位置与高度不稳定。
+建议：复用 CollabBottomSheet 增加默认开启的可选键盘避让策略，仅添加面板关闭避让。关闭避让时底部 inset 不参与位移及高度计算，底部安全区使用稳定 viewPadding；保留路由原有入场动画和编辑会话书签/退场后恢复逻辑。输入类弹窗保持默认避让。
+不采用固定延迟等待键盘，不全局清除 MediaQuery，不改变其他弹窗默认交互。
+待实现验证：先写可复现的 Widget 回归，以路由所在 View 的真实测试 inset 序列模拟 300 -> 200 -> 100 -> 0，逐帧验证面板高度稳定、顶部单向入场且不回落；覆盖零 inset、快速开关/重复点击、安全区、窄屏大字、取消与插入后的选区恢复、二级输入弹窗。实现后运行目标分析、格式化、相关测试及真机录屏复核。
+限制：本轮仅诊断并提供方案，未修改 Dart 实现、未执行修复回归，未验证 iOS；Debug 录屏不用于衡量发布版帧率。

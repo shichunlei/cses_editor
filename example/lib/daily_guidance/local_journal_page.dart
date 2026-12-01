@@ -578,62 +578,75 @@ class _LocalJournalPageState extends State<LocalJournalPage>
   }
 
   /// 等待名称面板退场后向原会话追加栏目并聚焦首段，取消时不写入。
+  /// 名称 Controller 和 FocusNode 由本方法持有，完整退场或展示失败后成对释放；
+  /// 初始聚焦由公共路由过渡边界调度，快速取消不写入、不重新打开键盘。
   Future<void> _addCustomSection() async {
     final journal = _journal;
     if (journal == null || _readOnly || _leaving || !_checkSession()) return;
     final controller = TextEditingController();
-    final name = await showJournalSheet<String>(
-      context: context,
-      builder: (context) => Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        clipBehavior: Clip.antiAlias,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: 24,
-              right: 24,
-              top: 24,
-              bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('添加自定义栏目', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 20),
-                TextField(
-                  key: const ValueKey('journal-custom-section-name'),
-                  controller: controller,
-                  autofocus: true,
-                  maxLength: 40,
-                  decoration: const InputDecoration(labelText: '字段名称'),
-                  onSubmitted: (value) => Navigator.pop(context, value.trim()),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('取消'),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () =>
-                          Navigator.pop(context, controller.text.trim()),
-                      child: const Text('确认'),
-                    ),
-                  ],
-                ),
-              ],
+    final focus = FocusNode();
+    String? name;
+    try {
+      name = await showJournalSheet<String>(
+        context: context,
+        autofocusNode: focus,
+        builder: (context) => Material(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          clipBehavior: Clip.antiAlias,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 24,
+                right: 24,
+                top: 24,
+                bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '添加自定义栏目',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    key: const ValueKey('journal-custom-section-name'),
+                    controller: controller,
+                    focusNode: focus,
+                    maxLength: 40,
+                    decoration: const InputDecoration(labelText: '字段名称'),
+                    onSubmitted: (value) =>
+                        Navigator.pop(context, value.trim()),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('取消'),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        onPressed: () =>
+                            Navigator.pop(context, controller.text.trim()),
+                        child: const Text('确认'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
-    controller.dispose();
+      );
+    } finally {
+      controller.dispose();
+      focus.dispose();
+    }
     if (name == null || name.trim().isEmpty || !mounted) return;
     if (!identical(_journal, journal) ||
         journal.closed ||

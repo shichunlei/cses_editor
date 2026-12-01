@@ -65,3 +65,5 @@ export 'src/editor/editor_media_source_sheet.dart'
 export 'src/editor/editor_shortcut_toolbar.dart' show runEditorHeaderAction;
 export 'src/ui/modal/collab_modal.dart' show showCollabBottomSheet;
 export 'src/ui/modal/collab_bottom_sheet.dart' show CollabBottomSheet;
+export 'src/ui/modal/collab_modal_keyboard_scope.dart'
+    show CollabModalKeyboardScope;

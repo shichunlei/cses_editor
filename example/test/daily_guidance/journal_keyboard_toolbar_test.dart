@@ -193,11 +193,16 @@ void main() {
           await tester.pumpAndSettle();
         }
         if (action == 'add-custom-section') {
+          // 名称表单在正文键盘真正退场后才开放输入；测试平台不自动派发 IME metrics。
+          tester.view.viewInsets = const FakeViewPadding();
+          await tester.pumpAndSettle();
           await tester.enterText(
             find.byKey(const ValueKey('journal-custom-section-name')),
             '跟进事项',
           );
           await tester.tap(find.text('确认'));
+          await tester.pumpAndSettle();
+          tester.view.viewInsets = const FakeViewPadding(bottom: 260);
           await tester.pumpAndSettle();
         }
       }

@@ -1,0 +1,85 @@
+00:00 +0: loading /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart
+00:00 +0: 旧键盘退场期间面板尺寸稳定且单向入场
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: a numeric value within <0.01> of <637>
+  Actual: <459.59999999999997>
+   Which:  differs by <177.40000000000003>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart:28:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart line 28
+The test description was:
+  旧键盘退场期间面板尺寸稳定且单向入场
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: 旧键盘退场期间面板尺寸稳定且单向入场 [E]
+  Test failed. See exception logs above.
+  The test description was: 旧键盘退场期间面板尺寸稳定且单向入场
+
+00:00 +0 -1: 入场完成但旧键盘尚未隐藏时不回落，之后的新键盘当帧避让
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: a numeric value within <0.01> of <844>
+  Actual: <544.0>
+   Which:  differs by <300.0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart:50:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart line 50
+The test description was:
+  入场完成但旧键盘尚未隐藏时不回落，之后的新键盘当帧避让
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -2: 入场完成但旧键盘尚未隐藏时不回落，之后的新键盘当帧避让 [E]
+  Test failed. See exception logs above.
+  The test description was: 入场完成但旧键盘尚未隐藏时不回落，之后的新键盘当帧避让
+
+00:01 +0 -2: 带输入的父弹窗打开子菜单时重新隔离键盘，关闭子菜单不提前完成Future
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: a numeric value within <0.01> of <844>
+  Actual: <544.0>
+   Which:  differs by <300.0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart:86:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart line 86
+The test description was:
+  带输入的父弹窗打开子菜单时重新隔离键盘，关闭子菜单不提前完成Future
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -3: 带输入的父弹窗打开子菜单时重新隔离键盘，关闭子菜单不提前完成Future [E]
+  Test failed. See exception logs above.
+  The test description was: 带输入的父弹窗打开子菜单时重新隔离键盘，关闭子菜单不提前完成Future
+
+00:01 +0 -3: Some tests failed.
+
+Failing tests:
+  /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 入场完成但旧键盘尚未隐藏时不回落，之后的新键盘当帧避让
+  /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 带输入的父弹窗打开子菜单时重新隔离键盘，关闭子菜单不提前完成Future
+  /System/Volumes/Data/workspace/cses_editor/test/collab_bottom_sheet_keyboard_test.dart: 旧键盘退场期间面板尺寸稳定且单向入场

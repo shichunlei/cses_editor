@@ -1,0 +1,17 @@
+Waiting for another flutter command to release the startup lock...
+package:flutter_floating has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:vulcan has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:cses_common has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:flutter_easyrefresh_strong has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:loading_animation_widget has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:ai_barcode_scanner has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+00:00 +0: loading /System/Volumes/Data/workspace/cses/cses.saas/test/shared/presentation/widgets/name_edit_form_sheet_keyboard_test.dart
+00:00 +0: /System/Volumes/Data/workspace/cses/cses.saas/test/shared/presentation/widgets/name_edit_form_sheet_keyboard_test.dart: 名称表单等待入场和旧键盘退场，再自动聚焦并避让新键盘
+00:01 +1: /System/Volumes/Data/workspace/cses/cses.saas/test/shared/presentation/widgets/name_edit_form_sheet_keyboard_test.dart: 入场中关闭表单不会迟到聚焦或访问已释放节点
+00:16 +2: /System/Volumes/Data/workspace/cses/cses.saas/test/modules/meeting/meeting_kr_topic_editor_test.dart: 底部表单预填并聚焦，键盘弹出时仍可取消或保存
+00:17 +3: /System/Volumes/Data/workspace/cses/cses.saas/test/modules/reading_club/reading_level_name_editor_test.dart: 层级编辑沿用原始名称，失败后可重试，未修改则不写入
+00:18 +4: /System/Volumes/Data/workspace/cses/cses.saas/test/modules/reading_club/reading_level_name_editor_test.dart: 层级编辑沿用原始名称，失败后可重试，未修改则不写入
+00:18 +5: /System/Volumes/Data/workspace/cses/cses.saas/test/modules/reading_club/reading_level_name_editor_test.dart: 层级编辑沿用原始名称，失败后可重试，未修改则不写入
+00:18 +6: /System/Volumes/Data/workspace/cses/cses.saas/test/modules/reading_club/reading_level_name_editor_test.dart: 层级编辑沿用原始名称，失败后可重试，未修改则不写入
+00:18 +7: /System/Volumes/Data/workspace/cses/cses.saas/test/modules/reading_club/reading_level_name_editor_test.dart: 层级编辑沿用原始名称，失败后可重试，未修改则不写入
+00:19 +8: All tests passed!

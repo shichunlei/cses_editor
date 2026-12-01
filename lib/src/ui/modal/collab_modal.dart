@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cses_editor/src/ui/modal/collab_modal_colors.dart';
+import 'package:cses_editor/src/ui/modal/collab_modal_keyboard_scope.dart';
 import 'package:cses_editor/src/ui/modal/collab_modal_theme.dart';
 import 'package:cses_editor/src/ui/modal/collab_popover.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,9 @@ import 'package:flutter/material.dart';
 /// [requestFocus] 默认为 true；[useRootNavigator] 默认为 false，沿用编辑器所在导航器。
 /// [isDismissible] 与 [enableDrag] 分别控制遮罩和下拉关闭，默认为 true。
 /// 路由错误透传，业务控制器和服务始终由调用方持有。
+/// 入场时统一隔离上一层键盘；内容与预览从 [builder] 的 context 读取有效 inset。
+/// [autofocusNode] 可选且由调用方释放，入场和旧键盘退场完成后聚焦一次；
+/// 输入框应使用该节点并关闭自身 autofocus，null 时由用户点击输入框。
 Future<T?> showCollabBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -17,10 +21,14 @@ Future<T?> showCollabBottomSheet<T>({
   bool useRootNavigator = false,
   bool isDismissible = true,
   bool enableDrag = true,
+  FocusNode? autofocusNode,
 }) async {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final route = ModalBottomSheetRoute<T>(
-    builder: (context) => CollabModalTheme(child: builder(context)),
+    builder: (context) => CollabModalKeyboardScope(
+      autofocusNode: autofocusNode,
+      builder: (context) => CollabModalTheme(child: builder(context)),
+    ),
     capturedThemes: InheritedTheme.capture(
       from: context,
       to: navigator.context,

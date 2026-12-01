@@ -89,6 +89,8 @@ class CollabBottomSheet extends StatelessWidget {
 
   /// 基于 [context] 的实际约束限制高度，键盘留白只在本层计算一次。
   /// 展开模式让正文占满剩余空间，底部操作区不随内容长短浮动。
+  /// 展示入口已隔离旧键盘；本层直接使用有效 inset，不叠加边距动画，保证面板
+  /// 位置与最大高度在同一帧更新。独立使用时由调用方提供已协调的 MediaQuery。
   @override
   Widget build(BuildContext context) {
     final c = CollabModalColors.of(context);
@@ -96,8 +98,7 @@ class CollabBottomSheet extends StatelessWidget {
     return CollabModalTheme(
       child: PopScope(
         canPop: canClose,
-        child: AnimatedPadding(
-          duration: const Duration(milliseconds: 120),
+        child: Padding(
           padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
           child: LayoutBuilder(
             builder: (context, constraints) {

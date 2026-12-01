@@ -1,0 +1,37 @@
+package:flutter_floating has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:vulcan has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:cses_common has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:flutter_easyrefresh_strong has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:loading_animation_widget has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:ai_barcode_scanner has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+00:00 +0: loading /System/Volumes/Data/workspace/cses/cses.saas/test/shared/presentation/widgets/name_edit_form_sheet_keyboard_test.dart
+00:00 +0: 名称表单等待入场和旧键盘退场，再自动聚焦并避让新键盘
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: false
+  Actual: <true>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/shared/presentation/widgets/name_edit_form_sheet_keyboard_test.dart:17:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/shared/presentation/widgets/name_edit_form_sheet_keyboard_test.dart line 17
+The test description was:
+  名称表单等待入场和旧键盘退场，再自动聚焦并避让新键盘
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -1: 名称表单等待入场和旧键盘退场，再自动聚焦并避让新键盘 [E]
+  Test failed. See exception logs above.
+  The test description was: 名称表单等待入场和旧键盘退场，再自动聚焦并避让新键盘
+
+00:01 +0 -1: 入场中关闭表单不会迟到聚焦或访问已释放节点
+00:01 +1 -1: Some tests failed.
+
+Failing tests:
+  /System/Volumes/Data/workspace/cses/cses.saas/test/shared/presentation/widgets/name_edit_form_sheet_keyboard_test.dart: 名称表单等待入场和旧键盘退场，再自动聚焦并避让新键盘

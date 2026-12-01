@@ -75,17 +75,17 @@ void main() {
     testWidgets(
       'people search and actions stay fixed with keyboard and large text: $scale',
       (tester) async {
-        await tester.binding.setSurfaceSize(const Size(320, 714));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 714);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 253);
+        addTearDown(tester.view.reset);
         List<GuidancePerson>? chosen;
         await tester.pumpWidget(
           MaterialApp(
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                size: const Size(320, 714),
-                textScaler: TextScaler.linear(scale),
-                viewInsets: const EdgeInsets.only(bottom: 253),
-              ),
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(scale)),
               child: child!,
             ),
             home: Scaffold(
@@ -109,6 +109,13 @@ void main() {
         expect(tester.takeException(), isNull);
         final search = find.byKey(const ValueKey('guidance-people-search'));
         final confirm = find.byKey(const ValueKey('guidance-people-confirm'));
+        // 模拟正文键盘真实退场，再由面板搜索框唤起新键盘；两段输入会话不能共用
+        // 永不归零的固定 inset，否则测试只能覆盖上一层键盘而无法进入搜索状态。
+        tester.view.viewInsets = const FakeViewPadding();
+        await tester.pumpAndSettle();
+        await tester.tap(search);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 253);
+        await tester.pumpAndSettle();
         expect(
           tester
               .getSize(find.byKey(const PageStorageKey('guidance-people-list')))

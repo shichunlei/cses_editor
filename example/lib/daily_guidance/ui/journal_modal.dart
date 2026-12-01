@@ -1,14 +1,22 @@
+import 'package:cses_editor/cses_editor.dart' show CollabModalKeyboardScope;
 import 'package:flutter/material.dart';
 
 /// 打开宿主底部面板并在子组件释放后返回；不接管业务状态或输入焦点恢复。
 /// [context] 提供导航及主题，[builder] 创建内容；取消返回 null，异常透传。
+/// [autofocusNode] 是调用方持有的初始输入节点，默认不主动聚焦；非 null 时等待
+/// 入场和旧键盘退场完成后聚焦，调用方须在完整退场后释放节点。
 Future<T?> showJournalSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  FocusNode? autofocusNode,
 }) async {
   final navigator = Navigator.of(context);
   final route = ModalBottomSheetRoute<T>(
-    builder: (context) => journalModalTheme(context, Builder(builder: builder)),
+    builder: (context) => CollabModalKeyboardScope(
+      autofocusNode: autofocusNode,
+      builder: (context) =>
+          journalModalTheme(context, Builder(builder: builder)),
+    ),
     capturedThemes: InheritedTheme.capture(
       from: context,
       to: navigator.context,

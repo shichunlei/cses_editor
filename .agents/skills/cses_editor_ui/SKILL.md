@@ -60,6 +60,7 @@ description: 在 cses_editor 根包与 example 宿主中新增或调整 Flutter 
 3. 操作栏左侧自然宽度且不超过一半、右侧剩余空间贴右，不用两个等宽 Expanded 拉大空隙。
 4. 锚点传按钮/序号自己的 `Builder` context，不传整行/整卡，沿用上翻及屏幕/键盘限幅。长菜单在正文增加滚动，公共标题/关闭入口固定。
 5. 测试 MediaQuery 与逻辑画布一致，区分 padding/viewPadding/viewInsets；默认测试字体不代表真实中文排版，历史截图不充当本轮验收。
+6. 底部路由统一由 `CollabModalKeyboardScope` 隔离上一层键盘：入场时子树收到零 bottom inset 和稳定安全区，真实路由入场及旧键盘退场完成后开放输入并透传系统 inset。`showCollabBottomSheet` 和示例 `showJournalSheet` 已接入；其他宿主路由经公开包入口复用该边界，不复制计时器或键盘等待逻辑。需要自动输入时传入由调用方持有的 `autofocusNode`，输入框关闭自身 autofocus；取消或退场不允许迟到聚焦。子组件必须从边界内 context 读取有效 inset，外壳直接使用系统值，不增加 AnimatedPadding 等二次动画；日期/天气/人员预览也遵守同一有效 inset。
 
 ## 保留编辑与宿主契约
 

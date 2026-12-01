@@ -292,3 +292,7 @@
 - [今日导向预览与图片分享提交前验证](daily-guidance-commit-20261030/report.md)
 
 - [宿主封面公共入口验证](host-cover-api-20261126/report.md)
+
+- [键盘加号添加块弹窗：Android 真机检查与待确认方案](add-sheet-keyboard-review-20261201/report.txt)
+
+- [底部弹窗键盘过渡统一修复：测试与 Android 真机验证](modal-keyboard-transition-20261201/report.txt)
