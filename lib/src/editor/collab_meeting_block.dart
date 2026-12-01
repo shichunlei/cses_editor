@@ -76,6 +76,7 @@ class _MeetingBlockState extends State<_MeetingBlock> with SelectableMixin {
   /// 在借用 [context] 内构建非交互卡片背景，通过主按钮和更多菜单执行操作。
   /// 状态/标题/主持人等只供本地展示；预览隐藏更多，按钮操作不自动弹正文键盘。
   /// 快捷操作面板使用会议专属标题与Lucide会议图标；详情加载完成后可复制当前显示的非空会议号。
+  /// “移除会议”只移除文档引用，不删除业务会议。
   @override
   Widget build(BuildContext context) {
     final editor = context.read<EditorState>();
@@ -154,7 +155,7 @@ class _MeetingBlockState extends State<_MeetingBlock> with SelectableMixin {
                       ),
                     ),
                   (
-                    label: '删除会议',
+                    label: '移除会议',
                     key: ValueKey('meeting-delete-$id'),
                     run: () => _deleteReference(
                       editor,

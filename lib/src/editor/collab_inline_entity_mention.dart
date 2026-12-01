@@ -1,4 +1,5 @@
 import 'package:applowy_editor_fork/applowy_editor_fork.dart';
+import 'package:cses_editor/src/editor/collab_block_locks.dart';
 import 'package:cses_editor/src/editor/core/editor_command_context.dart';
 import 'package:cses_editor/src/model/collab_entity_mention.dart';
 import 'package:cses_editor/src/model/collab_mention_tap.dart';
@@ -189,7 +190,10 @@ TextStyle collabEntityMentionTextStyle(TextStyle style) => style.copyWith(
 /// 会议和任务详情优先调用各自的宿主回调，视图切换和删除在正文内执行。
 /// 会议和任务的切换入口及退场后的转换执行均读取同一会话配置。
 /// 新预览开关直接派发会议/任务详情；旧任务专用开关保留原只读面板。
-/// 编辑态的删除按钮按类型显示「删除会议」「删除任务」或「删除文档」，只移除正文中的引用。
+/// 编辑态的移除按钮按类型显示「移除会议」「移除任务」或「删除文档」，只移除正文中的引用。
+/// 任务和会议附“仅从文档移除”说明，不调用业务实体的删除接口。
+/// 任务和会议另外提供解绑：保留当前标题及文字格式，原位去掉关联且支持撤销。
+/// 解绑随只读和块锁变化禁用，面板退场后再次核对身份与写权限，不调用业务删除接口。
 Future<void> showCollabEntityMentionActions(
   BuildContext context,
   EditorState state,
@@ -211,7 +215,26 @@ Future<void> showCollabEntityMentionActions(
     return;
   }
   final configuration = EditorCommandContext.of(state).configuration;
-  final canSwitchView = configuration.allowsMentionCardAction(target.entityType);
+  final canSwitchView = configuration.allowsMentionCardAction(
+    target.entityType,
+  );
+  final canUnlinkType = const {'task', 'meeting'}.contains(target.entityType);
+  final locks = CollabBlockLocks.of(state);
+
+  /// 检查原引用的当前写权限；不将打开弹窗时的权限视为持续授权。
+  bool canUnlink() {
+    if (state.isDisposed) return false;
+    final current = target.resolve(state);
+    return current != null &&
+        state.canInputAt(
+          Selection.single(
+            path: current.path,
+            startOffset: target.offset,
+            endOffset: target.offset + 1,
+          ),
+        );
+  }
+
   await runCollabMentionInteraction(context, state, (services) async {
     final openDetails = switch (target.entityType) {
       'meeting' => services.onMeetingMentionTap ?? services.onMentionTap,
@@ -250,7 +273,7 @@ Future<void> showCollabEntityMentionActions(
             ),
             if (!preview)
               ListenableBuilder(
-                listenable: state.editableNotifier,
+                listenable: Listenable.merge([state.editableNotifier, ?locks]),
                 builder: (context, _) => Column(
                   children: [
                     if (canSwitchView)
@@ -264,6 +287,17 @@ Future<void> showCollabEntityMentionActions(
                           sheetContext,
                         ).pop(_EntityAction.switchView),
                       ),
+                    if (canUnlinkType)
+                      CollabMenuRow(
+                        key: const ValueKey('entity-mention-unlink'),
+                        leading: const Icon(LucideIcons.link2Off),
+                        title: Text('解绑$kind'),
+                        subtitle: const Text('保留标题文字'),
+                        enabled: canUnlink(),
+                        onTap: () => Navigator.of(
+                          sheetContext,
+                        ).pop(_EntityAction.unlink),
+                      ),
                     CollabMenuRow(
                       key: const ValueKey('entity-mention-delete'),
                       enabled: state.editable,
@@ -274,13 +308,14 @@ Future<void> showCollabEntityMentionActions(
                             : null,
                       ),
                       title: Text(
-                        '删除$kind',
+                        canUnlinkType ? '移除$kind' : '删除$kind',
                         style: state.editable
                             ? TextStyle(
                                 color: CollabModalColors.of(context).danger,
                               )
                             : null,
                       ),
+                      subtitle: canUnlinkType ? const Text('仅从文档移除') : null,
                       onTap: () =>
                           Navigator.of(sheetContext).pop(_EntityAction.delete),
                     ),
@@ -322,6 +357,13 @@ Future<void> showCollabEntityMentionActions(
             context,
           )?.showSnackBar(const SnackBar(content: Text('提及已变化，请重新打开')));
         }
+      case _EntityAction.unlink:
+        if (!await unlinkCollabEntityMention(state, target) &&
+            context.mounted) {
+          ScaffoldMessenger.maybeOf(
+            context,
+          )?.showSnackBar(const SnackBar(content: Text('当前引用无法解绑，请重新打开')));
+        }
     }
   }, restoreFocus: !preview);
 }
@@ -333,6 +375,9 @@ enum _EntityAction {
 
   /// 转换为正式会议或任务卡片块。
   switchView,
+
+  /// 任务或会议引用原位转为普通标题文字，保留业务实体。
+  unlink,
 
   /// 仅删除正文中的引用。
   delete,

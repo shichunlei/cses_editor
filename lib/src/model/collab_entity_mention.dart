@@ -111,6 +111,55 @@ Future<bool> deleteCollabEntityMention(
   return true;
 }
 
+/// 将借用 [state] 中稳定 [target] 的任务或会议引用原位还原为普通标题文字。
+/// 保留原子上的文字格式与前后正文，仅去掉引用身份和属性快照；空标题使用
+/// 展示层同样的“未命名任务/会议”。不查询、删除或修改宿主业务实体，不拥有资源。
+/// 关闭、只读、块锁定、目标过期、非任务/会议或事务被拒绝时返回 false。
+/// 成功返回 true，并生成独立历史项，撤销恢复完整原子，重做恢复普通文字；异常透传。
+Future<bool> unlinkCollabEntityMention(
+  EditorState state,
+  CollabEntityMentionTarget target,
+) async {
+  if (state.isDisposed ||
+      !const {'task', 'meeting'}.contains(target.entityType)) {
+    return false;
+  }
+  final node = target.resolve(state);
+  if (node == null ||
+      !state.canInputAt(
+        Selection.single(
+          path: node.path,
+          startOffset: target.offset,
+          endOffset: target.offset + 1,
+        ),
+      )) {
+    return false;
+  }
+  final base = node.delta!;
+  final before = base.slice(target.offset, target.offset + 1);
+  final attributes = Map<String, dynamic>.from(before.first.attributes ?? {})
+    ..remove(collabInlineMentionAttribute)
+    ..remove(collabMentionIdAttribute)
+    ..remove(collabMentionTypeAttribute)
+    ..remove(collabMentionAttributesAttribute);
+  final title = target.name.isEmpty
+      ? (target.entityType == 'task' ? '未命名任务' : '未命名会议')
+      : target.name;
+  final after = Delta()
+    ..insert(title, attributes: attributes.isEmpty ? null : attributes);
+  final expected = base.compose(
+    Delta()
+      ..retain(target.offset)
+      ..delete(1)
+      ..addAll(after),
+  );
+  await applyCollabInlineCommand(state, node, target.offset, before, after);
+  // 事务守卫可无异常地拒绝写入，只有原节点确实完成替换才报告成功。
+  return !state.isDisposed &&
+      identical(findCollabInlineTextNode(state, target.blockId), node) &&
+      node.delta == expected;
+}
+
 /// 将借用[state]中的稳定[target]转换为正式会议/任务卡片，不调用宿主详情回调。
 /// 与桌面相同，原块保留前文，卡片插在原块之后，后文拆为新段落并保留其格式和对象。
 /// 仅根/高亮/单列内的正文支持；关闭、只读、目标变化或引用超限返回false，事务异常透传。

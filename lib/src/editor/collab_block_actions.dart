@@ -277,6 +277,7 @@ class CollabBlockMoreButton extends StatelessWidget {
   /// Insertion below uses the text-line and downward-return icon to show its destination.
   /// 段落链接按正式文档和稳定块ID构造，复制后不修改正文/历史或恢复输入。
   /// Commands use semantic download, external-link, palette, copy, delete or edit icons.
+  /// “删除”和“移除”命令均使用垃圾桶图标及危险色，文案不改变命令的实际作用范围。
   /// Resolves the block-specific header, applying the caller's [menuTitle]/[menuIcon] overrides.
   Future<void> _show(BuildContext context) async {
     final locks = CollabBlockLocks.of(editor);
@@ -400,13 +401,17 @@ class CollabBlockMoreButton extends StatelessWidget {
                         key: commands[i].key,
                         leading: Icon(
                           _blockActionIcon(commands[i].label),
-                          color: commands[i].label.contains('删除')
+                          color:
+                              commands[i].label.contains('删除') ||
+                                  commands[i].label.contains('移除')
                               ? CollabModalColors.of(sheet).danger
                               : null,
                         ),
                         title: Text(
                           commands[i].label,
-                          style: commands[i].label.contains('删除')
+                          style:
+                              commands[i].label.contains('删除') ||
+                                  commands[i].label.contains('移除')
                               ? TextStyle(
                                   color: CollabModalColors.of(sheet).danger,
                                 )
@@ -546,9 +551,9 @@ final _pending = Expando<bool>('block-more-actions');
 };
 
 /// 根据操作文案[label]返回语义图标；下载优先于打开，避免附件复合操作误用外链图标。
-/// 删除、复制、刷新、颜色和外部打开分别使用对应Lucide图标，其余编辑命令使用铅笔。
+/// 删除/移除、复制、刷新、颜色和外部打开分别使用对应Lucide图标，其余编辑命令使用铅笔。
 IconData _blockActionIcon(String label) {
-  if (label.contains('删除')) return LucideIcons.trash2;
+  if (label.contains('删除') || label.contains('移除')) return LucideIcons.trash2;
   if (label.contains('复制')) return LucideIcons.copy;
   if (label.contains('刷新')) return LucideIcons.refreshCw;
   if (label.contains('下载')) return LucideIcons.download;

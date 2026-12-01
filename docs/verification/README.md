@@ -1,5 +1,7 @@
 # 验证索引
 
+- [任务与会议行内引用解绑（2026-12-01）](entity-mention-unlink-20261201/report.md)
+
 - [键盘栏纯图标动作（2026-11-27）](keyboard-icon-actions-20261127/report.md)
 
 - [划词文字链接宿主表单（2026-11-27）](text-link-host-sheet-20261127/report.md)

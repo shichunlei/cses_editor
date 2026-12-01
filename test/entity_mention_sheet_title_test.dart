@@ -84,7 +84,10 @@ void main() {
         expect(paragraph.overflow, TextOverflow.ellipsis);
         expect(paragraph.didExceedMaxLines, long);
         expect(find.byTooltip('关闭'), findsOneWidget);
-        expect(find.text('删除$kindName'), findsOneWidget);
+        expect(
+          find.text(kind == 'doc' ? '删除$kindName' : '移除$kindName'),
+          findsOneWidget,
+        );
         await tester.tap(find.text('打开$kindName详情'));
         await tester.pumpAndSettle();
         expect(events.single.id, '$kind-id');

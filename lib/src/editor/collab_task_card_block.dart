@@ -70,7 +70,7 @@ class _TaskCardState extends State<_TaskCard> with SelectableMixin {
   int _generation = 0;
 
   /// 在借用[context]中显示宿主详情与共享标题，更多菜单支持插入正文和删除引用。
-  /// 快捷操作面板使用任务专属标题与Lucide任务图标。
+  /// 快捷操作面板使用任务专属标题与Lucide任务图标；“移除任务”仅移除文档引用。
   @override
   Widget build(BuildContext context) {
     final editor = context.read<EditorState>();
@@ -151,7 +151,7 @@ class _TaskCardState extends State<_TaskCard> with SelectableMixin {
                           enabled: !_busy,
                           actions: [
                             (
-                              label: '删除任务',
+                              label: '移除任务',
                               key: ValueKey('task-card-delete-$id'),
                               run: () => _act(
                                 editor,
