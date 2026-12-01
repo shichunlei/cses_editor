@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 验证实体引用面板的标题省略、详情参数及按类型显示的删除动作；文档引用可撤销删除。
+/// 验证实体引用面板的标题省略、详情参数及按类型显示的移除动作；文档引用可撤销移除。
 void main() {
   for (final kind in ['meeting', 'task', 'doc']) {
     for (final title in ['', '短标题', '很长的引用名称需要单行省略显示且不能撑高弹窗标题\n第二行仍属于原始名称']) {
@@ -84,10 +84,8 @@ void main() {
         expect(paragraph.overflow, TextOverflow.ellipsis);
         expect(paragraph.didExceedMaxLines, long);
         expect(find.byTooltip('关闭'), findsOneWidget);
-        expect(
-          find.text(kind == 'doc' ? '删除$kindName' : '移除$kindName'),
-          findsOneWidget,
-        );
+        expect(find.text('移除$kindName'), findsOneWidget);
+        expect(find.text('仅从文档移除'), findsOneWidget);
         await tester.tap(find.text('打开$kindName详情'));
         await tester.pumpAndSettle();
         expect(events.single.id, '$kind-id');
@@ -97,7 +95,7 @@ void main() {
         if (kind == 'doc' && title == '短标题') {
           await tester.tap(find.text('打开引用'));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('删除文档'));
+          await tester.tap(find.text('移除文档'));
           await tester.pumpAndSettle();
           expect(node.delta!.toPlainText(), isEmpty);
           expect(events, hasLength(1));

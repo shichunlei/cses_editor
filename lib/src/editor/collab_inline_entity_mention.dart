@@ -190,8 +190,8 @@ TextStyle collabEntityMentionTextStyle(TextStyle style) => style.copyWith(
 /// 会议和任务详情优先调用各自的宿主回调，视图切换和删除在正文内执行。
 /// 会议和任务的切换入口及退场后的转换执行均读取同一会话配置。
 /// 新预览开关直接派发会议/任务详情；旧任务专用开关保留原只读面板。
-/// 编辑态的移除按钮按类型显示「移除会议」「移除任务」或「删除文档」，只移除正文中的引用。
-/// 任务和会议附“仅从文档移除”说明，不调用业务实体的删除接口。
+/// 编辑态的移除按钮按类型显示「移除会议」「移除任务」或「移除文档」，只移除正文中的引用。
+/// 三类引用均附“仅从文档移除”说明，不调用业务实体的删除接口。
 /// 任务和会议另外提供解绑：保留当前标题及文字格式，原位去掉关联且支持撤销。
 /// 解绑随只读和块锁变化禁用，面板退场后再次核对身份与写权限，不调用业务删除接口。
 Future<void> showCollabEntityMentionActions(
@@ -308,14 +308,14 @@ Future<void> showCollabEntityMentionActions(
                             : null,
                       ),
                       title: Text(
-                        canUnlinkType ? '移除$kind' : '删除$kind',
+                        '移除$kind',
                         style: state.editable
                             ? TextStyle(
                                 color: CollabModalColors.of(context).danger,
                               )
                             : null,
                       ),
-                      subtitle: canUnlinkType ? const Text('仅从文档移除') : null,
+                      subtitle: const Text('仅从文档移除'),
                       onTap: () =>
                           Navigator.of(sheetContext).pop(_EntityAction.delete),
                     ),

@@ -43,3 +43,5 @@ SaaS 测试依赖仍输出既有 `uses-material-design` 配置警告，本次未
 “移除任务/移除会议”统一用于行内弹窗和卡片菜单；行内弹窗明确显示“仅从文档移除”。命令仍只移除正文引用，解绑仍保留标题。移除使用原有垃圾桶图标和危险色，不调用业务删除接口。
 
 文案调整后重跑 `entity_mention_unlink_test`、`entity_mention_sheet_title_test`、`collab_inline_entity_mention_test` 共 33 条通过；SaaS 的两个解绑保存重开流程与划词会议保存重开流程共 3 条通过，确认长标题、原移除/撤销和解绑操作未受影响。
+
+文档行内引用同样使用“移除文档”，并显示“仅从文档移除”。`entity_mention_sheet_title_test` 的 9 条用例通过，覆盖三类引用、空/长标题、完整详情参数、文档引用移除及撤销恢复；不删除被引用的业务文档。
