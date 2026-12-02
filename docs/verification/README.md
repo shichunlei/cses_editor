@@ -1,5 +1,7 @@
 # 验证索引
 
+- [日导向有序列表编号（2026-12-02）](daily-guidance-ordered-list-20261202/report.md)
+
 - [日导向正文图片按原图比例完整展示（2026-12-02）](daily-guidance-full-images-20261202/report.md)
 
 - [任务与会议行内引用解绑（2026-12-01）](entity-mention-unlink-20261201/report.md)

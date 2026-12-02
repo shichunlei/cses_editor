@@ -50,6 +50,7 @@ export 'src/model/collab_task_reference.dart';
 export 'src/model/collab_user_mention.dart'
     show CollabMentionUser, CollabMentionDirectory;
 export 'src/model/document_metadata.dart';
+export 'src/model/collab_ordered.dart' show CollabOrdered;
 export 'src/model/editor_media_upload.dart';
 export 'src/model/editor_keyboard_action.dart' show EditorKeyboardAction;
 export 'src/model/collab_weather.dart'

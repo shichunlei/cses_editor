@@ -2,6 +2,8 @@
 
 接入 App 只引用仓库根包 `cses_editor`，无需依赖或运行 `example/`。成果导向是宿主业务源码，不是核心包 API。包不初始化协同引擎、Common 账号 SDK、Rust/FRB/Yrs 或协同数据库。
 
+自定义有序列表标记可从公开入口使用 `CollabOrdered(order: zeroBasedOrder, markerStyle: style).marker(depth)`，复用数字、字母、罗马数字和桌面 `ms` 预设；圈号样式 `o1` 的边框由宿主绘制。该值对象不遍历文档、不监听事务、不写入节点。离线宿主负责按实时兄弟结构提供零基序号，并在增删、缩进及撤销后刷新后续项；读取与保存应采用同一计数规则，不直接把导入时的 `order` 当作后续编辑的实时结果。
+
 本文配套一份可复制的[独立宿主模板](integration_app/README.md)，代码只从 `package:cses_editor/cses_editor.dart` 和其他依赖的公开入口导入。包含完整应用初始化、正文恢复、自动保存、保存失败重试、退出释放、人员选择、头像和详情注入。模板自身不是业务依赖，应将所需源码放到接入 App 的业务目录。
 
 ## 1. 引入根包

@@ -3,7 +3,7 @@ import 'dart:convert';
 /// BlockCraft 有序列表的不可变编号投影与显式设置动作；序号由 Rust 按正式兄弟结构计算。
 ///
 /// ```dart
-/// import 'package:cses_editor/src/model/collab_ordered.dart';
+/// import 'package:cses_editor/cses_editor.dart';
 /// const item = CollabOrdered(order: 1);
 /// final marker = item.marker(0); // 2.
 /// ```
