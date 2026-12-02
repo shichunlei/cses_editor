@@ -8,8 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// 可配置能力的事务、命令、空光标与并存实例回归。
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('完整图片默认关闭，宿主复制继承并可覆盖', () {
+    expect(EditorConfiguration().displayFullImages, isFalse);
+    expect(EditorConfiguration.document.displayFullImages, isFalse);
+    final full = EditorConfiguration(displayFullImages: true);
+    expect(full.withHost().displayFullImages, isTrue);
+    expect(full.withHost(displayFullImages: false).displayFullImages, isFalse);
+    expect(full.displayFullImages, isTrue);
+  });
   test('会议和任务的卡片切换开关独立生效，宿主复制保留各自的值', () {
-    for (final config in [EditorConfiguration(), EditorConfiguration.document]) {
+    for (final config in [
+      EditorConfiguration(),
+      EditorConfiguration.document,
+    ]) {
       expect(config.allowsMentionCardAction('meeting'), isTrue);
       expect(config.allowsMentionCardAction('task'), isFalse);
     }

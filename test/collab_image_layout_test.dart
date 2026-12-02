@@ -1,11 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:applowy_editor_fork/applowy_editor_fork.dart';
 import 'package:cses_editor/cses_editor.dart';
 import 'package:cses_editor/src/model/collab_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 无外部资源的三种原始图片，分别为横图、正方形和竖图。
+/// 无外部资源的横图、正方形、竖图及 1:8 长图。
 const _images = {
+  'long':
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAABACAIAAACoZqHdAAAAHUlEQVR4nGNwaDiAFTGMSoxKjEqMSoxKjErglgAAktEALj5Oq24AAAAASUVORK5CYII=',
   'landscape':
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAAHklEQVR4nGNgaGCgLRq1YNSCUQtGLRi1YNQCelgAAGBcIBAjUUCjAAAAAElFTkSuQmCC',
   'square':
@@ -14,7 +18,7 @@ const _images = {
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAgCAIAAACQHr+mAAAAHUlEQVR4nGNgaGAgB41qG9U2qm1U26i2UW2DWRsAQOIgELKPr3kAAAAASUVORK5CYII=',
 };
 
-/// 验证图片自然高度、正方形上限和只读模式的相同布局。
+/// 验证默认裁切、完整展示与旋转边界，编辑和只读保持一致且不写正文。
 void main() {
   for (final edit in [true, false]) {
     for (final caption in [true, false]) {
@@ -90,64 +94,105 @@ void main() {
       }
     }
   }
-  for (final entry in _images.entries) {
-    for (final preview in [false, true]) {
-      testWidgets('${entry.key} preview=$preview 图片铺满宽度且高度最多为正方形', (
-        tester,
-      ) async {
-        final node = Node(
-          type: ImageBlockKeys.type,
-          attributes: {
-            ImageBlockKeys.url: entry.value,
-            collabImageAttribute: const CollabImage().toJson(),
-          },
-        );
-        final controller = DocumentEditorController(
-          document: Document(root: pageNode(children: [node])),
-        );
-        final before = controller.editorState.document.toJson();
-        final scroll = EditorScrollController(
-          editorState: controller.editorState,
-          shrinkWrap: true,
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SizedBox(
-                width: 360,
-                child: DocumentEditorView(
-                  editorState: controller.editorState,
-                  preview: preview,
-                  scrollController: scroll,
+  for (final full in [false, true]) {
+    for (final rotation in (full ? [0, 90, 45, -90] : [0])) {
+      for (final entry in _images.entries) {
+        for (final preview in [false, true]) {
+          testWidgets(
+            '${entry.key} preview=$preview full=$full rotation=$rotation 图片布局',
+            (tester) async {
+              final node = Node(
+                type: ImageBlockKeys.type,
+                attributes: {
+                  ImageBlockKeys.url: entry.value,
+                  collabImageAttribute: CollabImage(
+                    rotation: rotation.toDouble(),
+                    captions: const [
+                      CollabImageCaption(id: 'layout', text: '图片题注'),
+                    ],
+                  ).toJson(),
+                },
+              );
+              final controller = DocumentEditorController(
+                document: Document(root: pageNode(children: [node])),
+                commandContext: EditorCommandContext(
+                  configuration: EditorConfiguration(displayFullImages: full),
                 ),
-              ),
-            ),
-          ),
-        );
-        for (var frame = 0; frame < 3; frame++) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 200)),
+              );
+              final before = controller.editorState.document.toJson();
+              final scroll = EditorScrollController(
+                editorState: controller.editorState,
+                shrinkWrap: true,
+              );
+              await tester.pumpWidget(
+                MaterialApp(
+                  home: Scaffold(
+                    body: SizedBox(
+                      width: 360,
+                      child: DocumentEditorView(
+                        editorState: controller.editorState,
+                        preview: preview,
+                        scrollController: scroll,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+              for (var frame = 0; frame < 3; frame++) {
+                await tester.runAsync(
+                  () => Future<void>.delayed(const Duration(milliseconds: 200)),
+                );
+                await tester.pump();
+              }
+              await tester.pumpAndSettle();
+              final box = find.byKey(const ValueKey('collab-image-box'));
+              final image = tester.widget<Image>(
+                find.descendant(of: box, matching: find.byType(Image)),
+              );
+              final size = tester.getSize(box);
+              final ratio = switch (entry.key) {
+                'landscape' => 18 / 32,
+                'portrait' => 32 / 18,
+                'long' => 8.0,
+                _ => 1.0,
+              };
+              final angle = rotation * math.pi / 180;
+              final c = math.cos(angle).abs();
+              final s = math.sin(angle).abs();
+              final expectedHeight =
+                  size.width *
+                  (full
+                      ? (s + ratio * c) / (c + ratio * s)
+                      : math.min(1.0, ratio));
+              expect(size.height, closeTo(expectedHeight, .1));
+              expect(image.width, size.width);
+              expect(image.fit, full ? BoxFit.contain : BoxFit.cover);
+              if (full) {
+                final pixels = tester.renderObject<RenderBox>(
+                  find.descendant(of: box, matching: find.byType(RawImage)),
+                );
+                final bounds = MatrixUtils.transformRect(
+                  pixels.getTransformTo(tester.renderObject(box)),
+                  Offset.zero & pixels.size,
+                );
+                expect(bounds.left, closeTo(0, .1));
+                expect(bounds.top, closeTo(0, .1));
+                expect(bounds.width, closeTo(size.width, .1));
+                expect(bounds.height, closeTo(size.height, .1));
+              }
+              expect(
+                tester.getRect(find.text('图片题注')).top,
+                greaterThanOrEqualTo(tester.getRect(box).bottom),
+              );
+              expect(controller.editorState.document.toJson(), before);
+              await tester.pumpWidget(const SizedBox());
+              scroll.dispose();
+              await tester.runAsync(controller.close);
+              expect(tester.takeException(), isNull);
+            },
           );
-          await tester.pump();
         }
-        await tester.pumpAndSettle();
-        final box = find.byKey(const ValueKey('collab-image-box'));
-        final image = tester.widget<Image>(
-          find.descendant(of: box, matching: find.byType(Image)),
-        );
-        final size = tester.getSize(box);
-        final expectedHeight = entry.key == 'landscape'
-            ? size.width * 18 / 32
-            : size.width;
-        expect(size.height, closeTo(expectedHeight, .1));
-        expect(image.width, size.width);
-        expect(image.fit, BoxFit.cover);
-        expect(controller.editorState.document.toJson(), before);
-        await tester.pumpWidget(const SizedBox());
-        scroll.dispose();
-        await tester.runAsync(controller.close);
-        expect(tester.takeException(), isNull);
-      });
+      }
     }
   }
 }

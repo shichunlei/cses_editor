@@ -18,6 +18,7 @@ import 'package:cses_editor/src/ui/modal/collab_editor_display_scope.dart';
 import 'package:cses_editor/src/ui/modal/collab_modal.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -295,8 +296,10 @@ class _CollabImageBlockState extends CollabMediaBlockState<CollabImageBlock> {
         : _buildImageTap(context, legacy);
   }
 
-  /// 使用 [context] 的正文宽度铺满图片，按原图比例自适应，高度最多等于正文宽度。
-  /// 竖图在正方形内居中裁切，更多菜单集中编辑、删除和下方插入。
+  /// 使用 [context] 的正文宽度排版图片；默认高度最多同宽并居中裁切。
+  /// 宿主启用完整展示时按解码尺寸排版，旋转后的包围盒铺满宽度，高度不设正方形上限。
+  /// 编辑和只读共用资源加载器与布局；加载或失败沿用占位，题注排在完整图片之后。
+  /// 返回图片及菜单组件，不持有额外资源或改变文档属性。
   /// 图片本体点击打开大图并屏蔽正文焦点，题注与更多菜单独立命中。
   /// 图片编辑和添加/编辑题注入口分别遵循当前会话配置；隐藏入口不改变已有图片和题注。
   /// 布局计算不写入 wr/ar 或题注；编辑及复制链接前等待菜单退场并验证当前身份及权限。
@@ -338,16 +341,23 @@ class _CollabImageBlockState extends CollabMediaBlockState<CollabImageBlock> {
                       constraints: BoxConstraints(
                         minWidth: width,
                         maxWidth: width,
-                        maxHeight: width,
+                        maxHeight: configuration.displayFullImages
+                            ? double.infinity
+                            : width,
                       ),
                       child: _buildImageTap(
                         context,
-                        ClipRect(
-                          child: Transform.rotate(
-                            angle: (image.rotation ?? 0) * math.pi / 180,
-                            child: _buildImage(width, fit: BoxFit.cover),
-                          ),
-                        ),
+                        configuration.displayFullImages
+                            ? _FullImageLayout(
+                                rotation: image.rotation ?? 0,
+                                child: _buildImage(width, fit: BoxFit.contain),
+                              )
+                            : ClipRect(
+                                child: Transform.rotate(
+                                  angle: (image.rotation ?? 0) * math.pi / 180,
+                                  child: _buildImage(width, fit: BoxFit.cover),
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -573,4 +583,83 @@ Uint8List _decodeImageData(String source) {
     throw const FormatException('不是图片数据');
   }
   return data.contentAsBytes();
+}
+
+/// 为完整图片提供旋转后仍参与正文排版的包围盒，不解码图片或持有加载资源。
+/// 普通 Transform 仅改变绘制，RotatedBox 仅支持直角；此布局复用 RenderTransform
+/// 的绘制及命中变换，按任意角度的实际包围盒计算正文高度，避免图片覆盖题注。
+class _FullImageLayout extends SingleChildRenderObjectWidget {
+  /// [rotation] 为角度，非有限值按零处理；[child] 为现有图片或资源占位组件。
+  /// 子组件仍拥有加载状态，布局不写文档、不创建需要宿主释放的资源。
+  const _FullImageLayout({required this.rotation, required super.child});
+
+  /// 原图旋转角度；布局只读使用，不归一化保存值。
+  final double rotation;
+
+  /// 使用借用的 [context] 创建渲染对象；框架负责挂载及释放，无额外副作用。
+  @override
+  _RenderFullImageLayout createRenderObject(BuildContext context) =>
+      _RenderFullImageLayout(rotation);
+
+  /// 通过 [context] 更新框架持有的 [renderObject]；角度变化请求重新布局。
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFullImageLayout renderObject,
+  ) {
+    renderObject.rotation = rotation;
+  }
+}
+
+/// 先借用原图片的自然高度，再按旋转包围盒等比缩放到正文宽度。
+/// 图片解码完成会通过 child 的布局失效自动重算，复用现有资源就绪通知。
+class _RenderFullImageLayout extends RenderTransform {
+  /// [rotation] 为原始角度，由布局阶段处理非有限值；不拥有图片或解码资源。
+  _RenderFullImageLayout(double rotation)
+    : _rotation = rotation,
+      super(transform: Matrix4.identity());
+
+  /// 当前只读旋转输入，单位为度。
+  double _rotation;
+
+  /// 更新 [value]（角度）；相同值不重排，变化只影响布局及绘制，不触发解码。
+  set rotation(double value) {
+    if (_rotation == value) return;
+    _rotation = value;
+    markNeedsLayout();
+  }
+
+  /// 在正文提供有限宽度、自然高度的约束下排版；零宽或零高占位使用单位变换。
+  /// 子图先按正文宽度取自然高度，再将旋转包围盒等比缩至同宽，返回的高度供题注和导出测量。
+  /// 不读取持久化尺寸、不裁切、不执行异步任务；绘制和命中测试沿用父类矩阵。
+  @override
+  void performLayout() {
+    final image = child;
+    if (image == null) {
+      size = constraints.smallest;
+      transform = Matrix4.identity();
+      return;
+    }
+    image.layout(
+      BoxConstraints.tightFor(width: constraints.maxWidth),
+      parentUsesSize: true,
+    );
+    final original = image.size;
+    if (original.isEmpty) {
+      size = constraints.constrain(original);
+      transform = Matrix4.identity();
+      return;
+    }
+    final radians = (_rotation.isFinite ? _rotation % 360 : 0) * math.pi / 180;
+    final cosine = math.cos(radians).abs();
+    final sine = math.sin(radians).abs();
+    final rotatedWidth = original.width * cosine + original.height * sine;
+    final rotatedHeight = original.width * sine + original.height * cosine;
+    final scale = original.width / rotatedWidth;
+    size = constraints.constrain(Size(original.width, rotatedHeight * scale));
+    transform = Matrix4.translationValues(size.width / 2, size.height / 2, 0)
+      ..scaleByDouble(scale, scale, 1, 1)
+      ..rotateZ(radians)
+      ..translateByDouble(-original.width / 2, -original.height / 2, 0, 1);
+  }
 }

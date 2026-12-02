@@ -345,6 +345,7 @@ final class EditorConfiguration {
   /// 菜单展示不改变块/格式能力、快捷输入或其他插入入口。
   /// [hiddenCommonInsertions] 隐藏添加面板「常用」中的指定入口，默认空；不改变已存块的支持范围。
   /// [showImageEditAction] 默认 true，控制图片更多菜单的编辑图片入口，不改变图片渲染或存储。
+  /// [displayFullImages] 默认 false；true 时正文图片按原图及旋转后的比例完整展示，不限制为正方形，不写入文档。
   /// [showImageCaptionAction] 默认 true，控制添加/编辑题注入口；false 时已有题注仍展示和保存。
   /// [showAttachmentEditAction] 和 [showAudioEditAction] 分别控制附件、音频更多菜单的修改入口，默认 true。
   /// 两项只控制入口，资源展示、保存、打开、替换和删除沿用原能力。
@@ -380,6 +381,7 @@ final class EditorConfiguration {
     Iterable<EditorKeyboardToolbarItem> hiddenCommonInsertions = const {},
     bool showImageEditAction = true,
     bool showImageCaptionAction = true,
+    bool displayFullImages = false,
     bool showAttachmentEditAction = true,
     bool showAudioEditAction = true,
     bool showMeetingMentionCardAction = true,
@@ -447,6 +449,7 @@ final class EditorConfiguration {
       hiddenCommonInsertions: Set.unmodifiable(hiddenCommonInsertions),
       showImageEditAction: showImageEditAction,
       showImageCaptionAction: showImageCaptionAction,
+      displayFullImages: displayFullImages,
       showAttachmentEditAction: showAttachmentEditAction,
       showAudioEditAction: showAudioEditAction,
       showMeetingMentionCardAction: showMeetingMentionCardAction,
@@ -468,6 +471,7 @@ final class EditorConfiguration {
   /// [documentFeatures]仅用于保留原协同装配，不能由本地入口开启。
   /// [keyboardToolbarItems]为冻结的工具栏入口及顺序，默认原六项。
   /// [hiddenCommonInsertions]为冻结的「常用」入口隐藏集合，默认空。
+  /// [displayFullImages] 默认 false，控制正文图片是否解除正方形高度上限并完整展示。
   /// [showImageEditAction]/[showImageCaptionAction]分别控制图片编辑和题注菜单，默认 true，不修改正文。
   /// [showAttachmentEditAction] 和 [showAudioEditAction] 分别控制附件、音频的修改入口，默认 true。
   /// [showMeetingMentionCardAction] 与 [showTaskMentionCardAction] 分别控制会议、任务卡片切换，默认值为 true 和 false。
@@ -492,6 +496,7 @@ final class EditorConfiguration {
     this.hiddenCommonInsertions = const {},
     this.showImageEditAction = true,
     this.showImageCaptionAction = true,
+    this.displayFullImages = false,
     this.showAttachmentEditAction = true,
     this.showAudioEditAction = true,
     this.showMeetingMentionCardAction = true,
@@ -547,6 +552,7 @@ final class EditorConfiguration {
   /// [structuralIndentation]为null时沿用当前值；false可为仅接受文字叶块的宿主关闭真实嵌套快捷键。
   /// [mediaContainers]合并允许四类媒体执行同父操作的结构容器。
   /// [hiddenCommonInsertions]叠加添加面板「常用」的隐藏入口；默认空，保留原配置。
+  /// [displayFullImages] 覆盖正文图片完整展示规则，null 保留当前值；仅影响布局。
   /// [showImageEditAction]/[showImageCaptionAction]分别覆盖图片编辑/题注菜单可见性；null 保留当前值。
   /// [showAttachmentEditAction] 和 [showAudioEditAction] 分别覆盖附件、音频修改入口的可见性，null 保留原值。
   /// [showMeetingMentionCardAction] 和 [showTaskMentionCardAction] 独立覆盖会议、任务的卡片切换入口，null 保留各自当前值。
@@ -560,6 +566,7 @@ final class EditorConfiguration {
     Iterable<EditorKeyboardToolbarItem> hiddenCommonInsertions = const {},
     bool? showImageEditAction,
     bool? showImageCaptionAction,
+    bool? displayFullImages,
     bool? showAttachmentEditAction,
     bool? showAudioEditAction,
     bool? showMeetingMentionCardAction,
@@ -607,6 +614,7 @@ final class EditorConfiguration {
         ...this.hiddenCommonInsertions,
         ...hiddenCommonInsertions,
       }),
+      displayFullImages: displayFullImages ?? this.displayFullImages,
       showImageEditAction: showImageEditAction ?? this.showImageEditAction,
       showImageCaptionAction:
           showImageCaptionAction ?? this.showImageCaptionAction,
@@ -683,6 +691,11 @@ final class EditorConfiguration {
 
   /// 图片更多菜单是否展示添加/编辑题注入口，默认 true；关闭后仍渲染并保存已有题注。
   final bool showImageCaptionAction;
+
+  /// 正文图片是否按解码后的原始比例完整展示；默认 false 保留正方形高度上限。
+  /// true 时旋转后的包围盒铺满可用宽度，题注位于图片下方；编辑、预览共用规则，
+  /// 不修改图片尺寸或旋转属性，不改变封面和资源加载流程。
+  final bool displayFullImages;
 
   /// 附件更多菜单是否展示「修改附件」，默认 true。只控制入口，文件、元数据及其他操作保持原契约。
   final bool showAttachmentEditAction;
