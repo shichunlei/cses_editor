@@ -6,6 +6,8 @@
 
 本文配套一份可复制的[独立宿主模板](integration_app/README.md)，代码只从 `package:cses_editor/cses_editor.dart` 和其他依赖的公开入口导入。包含完整应用初始化、正文恢复、自动保存、保存失败重试、退出释放、人员选择、头像和详情注入。模板自身不是业务依赖，应将所需源码放到接入 App 的业务目录。
 
+文字块可通过 `configureEditorTextBlock(builder, type, inlinePrefixBuilder: (context, node) => ...)` 注入仅占首行的展示标签，回调返回 null 时保留原排版。标签与正文共同换行，续行使用完整正文宽度；宿主负责样式与业务属性，共享编辑器负责前缀及会议/任务展开引用的显示偏移映射。标签不进入 Delta、复制、保存或撤销，空段落的占位文字和光标位于标签之后。回调必须无副作用，标签应适配可用宽度。每个原 builder 只配置一次，后续调用不会替换初始参数；配置变化时由宿主提供新的 builder。
+
 ## 1. 引入根包
 
 要求 Flutter >=3.44.0、Dart >=3.12.0；支持本例文件保存流程的平台为 Android/iOS。假设两个项目平级：

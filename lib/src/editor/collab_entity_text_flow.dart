@@ -22,7 +22,7 @@ bool hasFlowingEntityMention(
     ) ??
     false;
 
-/// 将会议/任务原子投影为无底色的蓝色图标与可换行标题，并将显示 UTF-16 偏移映射回单个正文字符。
+/// 将会议/任务原子投影为可换行标题，并为可选展示前缀与原子维护显示到正文的 UTF-16 映射。
 /// 投影只参与渲染，不写回 Delta、身份或原属性；前后普通文字和其他内嵌对象保留原样。
 /// 块 State 创建并释放本对象及其点击识别器；重新投影复用仍存在的识别器，移除的立即释放。
 ///
@@ -44,18 +44,22 @@ final class CollabEntityTextFlow {
 
   final _recognizers = <int, TapGestureRecognizer>{};
   var _ranges = <({int document, int start, int end})>[];
+  var _prefixLength = 0;
 
-  /// Whether the current paragraph has any visually expanded references.
-  bool get isExpanded => _ranges.isNotEmpty;
+  /// 当前段落是否含展示前缀或展开引用，需要使用显示偏移映射。
+  bool get isExpanded => _prefixLength != 0 || _ranges.isNotEmpty;
 
   /// 从借用 [source] 生成显示 Span，仅展开会议和任务占位符。
   /// 返回完整标题，空名称按类型显示“未命名会议/任务”；保留字号、字重与删除线。
   /// [mentionIconResolver] 借用当前宿主同步映射，null/返回 null 使用默认图标；异常交构建边界。
   /// 每次投影重新读取调用方传入的映射，不缓存业务图标或依赖初始服务快照。
+  /// [prefix] 是可选的仅展示行内 Widget，占一个显示位置但不占正文字符；null 不增加前缀。
+  /// 前缀与正文首行共同排版，续行可使用整段宽度，Widget 生命周期由正文视图管理。
   /// 重建显示偏移映射，复用现有识别器并释放已移除项；不修改源 Span 或正文。
   TextSpan project(
     TextSpan source, {
     IconData? Function(CollabMentionType type)? mentionIconResolver,
+    Widget? prefix,
   }) {
     final lengths = <int, int>{};
 
@@ -112,7 +116,8 @@ final class CollabEntityTextFlow {
     for (final offset in _recognizers.keys.toList()) {
       if (!lengths.containsKey(offset)) _recognizers.remove(offset)!.dispose();
     }
-    var extra = 0;
+    _prefixLength = prefix == null ? 0 : 1;
+    var extra = _prefixLength;
     _ranges = [];
     for (final offset in lengths.keys.toList()..sort()) {
       final start = offset + extra;
@@ -120,12 +125,20 @@ final class CollabEntityTextFlow {
       _ranges.add((document: offset, start: start, end: start + length));
       extra += length - 1;
     }
-    return projected;
+    return prefix == null
+        ? projected
+        : TextSpan(
+            style: projected.style,
+            children: [
+              _DisplayPrefixSpan(child: prefix),
+              projected,
+            ],
+          );
   }
 
-  /// Returns the display offset for a borrowed document boundary [offset].
+  /// 返回正文边界 [offset] 对应的显示位置，正文零偏移始终位于展示前缀之后。
   int toDisplay(int offset) {
-    var extra = 0;
+    var extra = _prefixLength;
     for (final range in _ranges) {
       if (offset <= range.document) break;
       extra += range.end - range.start - 1;
@@ -144,8 +157,10 @@ final class CollabEntityTextFlow {
 
   /// Maps display [offset] to a document boundary. Inside an atom [trailing]
   /// can choose its end or start, and null chooses the nearer logical edge.
+  /// 展示前缀及其两侧均映射到正文零偏移，不产生负数位置。
   int toDocument(int offset, {bool? trailing}) {
-    var extra = 0;
+    if (offset <= _prefixLength) return 0;
+    var extra = _prefixLength;
     for (final range in _ranges) {
       if (offset <= range.start) break;
       if (offset < range.end) {
@@ -161,7 +176,9 @@ final class CollabEntityTextFlow {
   /// placeholders and any RichText inside the inline widgets.
   RenderParagraph? paragraphIn(RenderObject? object) {
     if (object is RenderParagraph &&
-        !object.text.visitChildren((span) => span is! _EntityTitleSpan)) {
+        !object.text.visitChildren(
+          (span) => span is! _EntityTitleSpan && span is! _DisplayPrefixSpan,
+        )) {
       return object;
     }
     RenderParagraph? result;
@@ -176,7 +193,15 @@ final class CollabEntityTextFlow {
     }
     _recognizers.clear();
     _ranges = [];
+    _prefixLength = 0;
   }
+}
+
+/// 标识仅展示的行内前缀，使光标测量能找到包含前缀的正文而非胶囊内部文字。
+final class _DisplayPrefixSpan extends WidgetSpan {
+  /// [child] 是借用的前缀 Widget，按首行中线排版，不拥有业务资源。
+  const _DisplayPrefixSpan({required super.child})
+    : super(alignment: PlaceholderAlignment.middle);
 }
 
 /// Marks an expanded title so caret geometry can locate the display paragraph.

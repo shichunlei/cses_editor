@@ -9,10 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// 在同段混排中验证两种预览布局的多引用换行、点击映射及静态截图一致性。
 void main() {
   for (final embedded in [false, true]) {
-    for (final dark in [false, true]) {
-      testWidgets('会议任务混排自然换行并保持只读 embedded=$embedded dark=$dark', (
-        tester,
-      ) async {
+    for (final (dark, withPrefix) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      final description =
+          '会议任务混排自然换行并保持只读 embedded=$embedded dark=$dark prefix=$withPrefix';
+      testWidgets(description, (tester) async {
         const meeting = '会议名称很长需要跨行显示并完整保留后半段';
         const task = '任务名称同样很长也需要跨行显示并完整保留';
         const prefix = '开头🙂';
@@ -70,6 +75,19 @@ void main() {
             embeddedPreview: embedded,
             previewMentionInteractions: true,
             configuration: EditorViewConfiguration(
+              blockBuilders: (builders) => {
+                ...builders,
+                if (withPrefix)
+                  ParagraphBlockKeys.type: configureEditorTextBlock(
+                    ParagraphBlockComponentBuilder(),
+                    ParagraphBlockKeys.type,
+                    inlinePrefixBuilder: (_, _) => const SizedBox(
+                      width: 45,
+                      height: 18,
+                      child: Text('角色'),
+                    ),
+                  ),
+              },
               style: (_, style) => style.copyWith(
                 textStyleConfiguration: TextStyleConfiguration(
                   text: TextStyle(fontSize: 16, color: foreground),
@@ -110,6 +128,13 @@ void main() {
         expect(find.byIcon(Icons.event_note), findsOneWidget);
         expect(find.byIcon(Icons.assignment), findsOneWidget);
         final size = render.size;
+        if (withPrefix) {
+          expect(plain, startsWith('\uFFFC$prefix'));
+          final caret = node.selectable!.getCursorRectInPosition(
+            Position(path: node.path),
+          );
+          expect(caret!.left, closeTo(45, 2));
+        }
 
         /// 返回当前排版中 UTF-16 [offset] 的字符框，不将显示偏移写入正文。
         Rect charAt(int offset) => render
@@ -141,6 +166,16 @@ void main() {
           final first = plain.indexOf(title);
           final last = first + title.length - 1;
           expect(charAt(last).top, greaterThan(charAt(first).top));
+          final selected = node.selectable!.getWordBoundaryInOffset(
+            render.localToGlobal(charAt(last).center),
+          )!;
+          expect(
+            selected.start.offset,
+            title == meeting
+                ? prefix.length
+                : prefix.length + 1 + between.length,
+          );
+          expect(selected.end.offset, selected.start.offset + 1);
           for (final offset in [first, last]) {
             await tester.tapAt(render.localToGlobal(charAt(offset).center));
             await tester.pumpAndSettle();
@@ -158,6 +193,14 @@ void main() {
           );
           await tester.pumpAndSettle();
         }
+        final suffixOffset = prefix.length + 1 + between.length + 1;
+        final suffixBox = charAt(plain.indexOf(suffix));
+        final hit = node.selectable!.getPositionInOffset(
+          render.localToGlobal(
+            Offset(suffixBox.left + .1, suffixBox.center.dy),
+          ),
+        );
+        expect(hit.offset, suffixOffset);
         expect(events, hasLength(4));
         expect(find.text('打开会议详情'), findsNothing);
         expect(find.text('打开任务详情'), findsNothing);

@@ -19,7 +19,7 @@ TextAlign collabTextAlign(Node node) =>
       _ => TextAlign.left,
     };
 
-/// 复用标准块的样式与操作，分散对齐和会议/任务换行引用使用共用文字外壳。
+/// 复用标准块的样式与操作，分散对齐、展示前缀和会议/任务换行引用使用共用文字外壳。
 /// 宿主通过公开排版入口取得包装器，不接管正文资源。
 ///
 /// ```dart
@@ -31,7 +31,8 @@ TextAlign collabTextAlign(Node node) =>
 /// ```
 class CollabTextAlignmentBuilder extends BlockComponentBuilder {
   /// [standard]提供原生排版和可选列表标记，仅借用，不拥有编辑会话。
-  CollabTextAlignmentBuilder(this.standard)
+  /// [inlinePrefixBuilder] 可选，借用上下文和节点生成只占首行的展示前缀，null 保留原布局。
+  CollabTextAlignmentBuilder(this.standard, {this.inlinePrefixBuilder})
     : super(configuration: standard.configuration) {
     standard.configuration = standard.configuration.copyWith(
       textAlign: collabTextAlign,
@@ -42,17 +43,26 @@ class CollabTextAlignmentBuilder extends BlockComponentBuilder {
   /// 借用的原生构建器，复用其自定义列表标记。
   final BlockComponentBuilder standard;
 
+  /// 宿主的纯展示回调；前缀不写入模型，其生命周期由块视图管理。
+  final Widget? Function(BuildContext context, Node node)? inlinePrefixBuilder;
+
   /// 在借用的[context]中构建原生或有展示映射的文字，保留宿主列表标记。
   @override
   BlockComponentWidget build(BlockComponentContext context) {
+    final prefix = inlinePrefixBuilder?.call(
+      context.buildContext,
+      context.node,
+    );
     if (context.node.attributes[blockComponentAlign] != 'distributed' &&
-        !hasFlowingEntityMention(context.node)) {
+        !hasFlowingEntityMention(context.node) &&
+        prefix == null) {
       return standard.build(context);
     }
     final original = standard.build(context);
     return _CollabTextBlock(
       key: context.node.key,
       standard: standard,
+      inlinePrefix: prefix,
       node: context.node,
       configuration: original.configuration,
       showActions: original.showActions,
@@ -65,11 +75,13 @@ class CollabTextAlignmentBuilder extends BlockComponentBuilder {
 class _CollabTextBlock extends BlockComponentStatefulWidget {
   /// [key]维持组件身份，[node]和[configuration]为借用的正文及排版配置。
   /// [standard]提供自定义标记，[showActions]/[actionBuilder]/[actionTrailingBuilder]沿用原生块动作。
+  /// [inlinePrefix] 是只占首行的展示 Widget，null 时正文不增加显示占位。
   const _CollabTextBlock({
     super.key,
     required super.node,
     required super.configuration,
     required this.standard,
+    this.inlinePrefix,
     super.showActions,
     super.actionBuilder,
     super.actionTrailingBuilder,
@@ -77,6 +89,9 @@ class _CollabTextBlock extends BlockComponentStatefulWidget {
 
   /// 借用的原生构建器，不承担资源释放。
   final BlockComponentBuilder standard;
+
+  /// 由宿主提供的可选前缀，框架管理其挂载，不参与正文序列化。
+  final Widget? inlinePrefix;
 
   /// 创建本块的原生选区与输入委托。
   @override
@@ -113,9 +128,14 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
     super.dispose();
   }
 
-  /// Maps a display [position] from this block to its document boundary.
-  Position _documentPosition(Position position, {bool? trailing}) => position
-      .copyWith(offset: _flow.toDocument(position.offset, trailing: trailing));
+  /// 将显示 [position] 映射到正文；[trailing] 控制引用内部命中起点或终点，null 取最近边界。
+  /// 空正文展示占位文字时始终返回零偏移，不将占位或前缀长度写入选区。
+  Position _documentPosition(Position position, {bool? trailing}) =>
+      position.copyWith(
+        offset: _flow
+            .toDocument(position.offset, trailing: trailing)
+            .clamp(0, node.delta!.length),
+      );
 
   /// Maps both display endpoints in [selection] back to document coordinates.
   /// A nonempty drag snaps an interior endpoint outwards to include the atom.
@@ -299,7 +319,8 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
     }
   }
 
-  /// 在借用 [context] 中复用块样式，并将会议/任务标题交给正文排版。
+  /// 在借用 [context] 中复用块样式，将展示前缀及会议/任务标题交给正文排版。
+  /// 空正文的前缀与占位文字共用一棵显示树，输入仍从模型零偏移开始。
   /// [withBackgroundColor] 由嵌套布局决定是否由本块绘制背景。
   @override
   Widget buildComponent(
@@ -320,7 +341,7 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
           editorState: editorState,
           textAlign: textAlign,
           textDirection: direction,
-          placeholderText: placeholderText,
+          placeholderText: widget.inlinePrefix == null ? placeholderText : '',
           placeholderTextSpanDecorator: (span) => span.updateTextStyle(
             placeholderTextStyleWithTextSpan(textSpan: span),
           ),
@@ -339,9 +360,20 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
             }
             // AppFlowy 同时用此回调修饰单个格式分段；只有完整树参与行布局。
             if (span.children == null) return styled;
+            if (widget.inlinePrefix != null && node.delta!.isEmpty) {
+              styled = styled.copyWith(
+                children: [
+                  TextSpan(
+                    text: placeholderText,
+                    style: placeholderTextStyleWithTextSpan(textSpan: span),
+                  ),
+                ],
+              );
+            }
             // 当前宿主只提供图标，投影继续负责字号、颜色、换行及原子偏移，不缓存初始服务。
             styled = _flow.project(
               styled,
+              prefix: widget.inlinePrefix,
               mentionIconResolver: EditorCommandContext.of(
                 editorState,
               ).services.mentionIconResolver,

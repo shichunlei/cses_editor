@@ -2,13 +2,17 @@ import 'package:applowy_editor_fork/applowy_editor_fork.dart';
 import 'package:cses_editor/src/editor/collab_paragraph_presentation.dart';
 import 'package:cses_editor/src/editor/collab_text_alignment.dart';
 import 'package:cses_editor/src/editor/appflowy_block_editor_adapter.dart';
+import 'package:flutter/widgets.dart';
 
 /// 为宿主提供的文字 [builder] 应用 [type] 对应的标题、段落缩进及五种对齐。
 /// 返回的包装器借用并配置原 builder，不拥有编辑会话或可释放资源。
 /// 同一原 builder 的段落样式只配置一次，建议每个节点类型各持有一个 builder。
 /// [listIndentWidth]为列表每级缩进的逻辑像素，默认0由原builder负责；非法值抛ArgumentError。
 /// 首次配置后重复调用返回同一包装器，后续不重新应用参数。
-/// 配合 `decorateEditorTextSpan` 显示行内样式；业务前缀应包装返回的 builder。
+/// [inlinePrefixBuilder] 可选，借用构建上下文和节点返回仅占首行的展示前缀；
+/// null 或返回 null 保留原排版。前缀不进入 Delta、复制或历史，由包装器映射选区偏移。
+/// 回调必须无副作用，前缀应适配正文可用宽度；其 Widget 生命周期由视图管理。
+/// 配合 `decorateEditorTextSpan` 显示行内样式。
 ///
 /// ```dart
 /// import 'package:applowy_editor_fork/applowy_editor_fork.dart';
@@ -23,6 +27,7 @@ BlockComponentBuilder configureEditorTextBlock(
   BlockComponentBuilder builder,
   String type, {
   double listIndentWidth = 0,
+  Widget? Function(BuildContext context, Node node)? inlinePrefixBuilder,
 }) {
   if (!listIndentWidth.isFinite || listIndentWidth < 0) {
     throw ArgumentError.value(listIndentWidth, 'listIndentWidth');
@@ -47,6 +52,7 @@ BlockComponentBuilder configureEditorTextBlock(
   }
   final result = CollabTextAlignmentBuilder(
     configureCollabParagraphPresentation(builder, type),
+    inlinePrefixBuilder: inlinePrefixBuilder,
   );
   _textBuilders[builder] = result;
   return result;

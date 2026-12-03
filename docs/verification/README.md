@@ -1,5 +1,7 @@
 # 验证索引
 
+- [首行展示前缀与日导向角色换行（2026-12-03）](inline-display-prefix-20261203/report.md)
+
 - [日导向有序列表编号（2026-12-02）](daily-guidance-ordered-list-20261202/report.md)
 
 - [日导向正文图片按原图比例完整展示（2026-12-02）](daily-guidance-full-images-20261202/report.md)
