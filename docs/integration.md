@@ -139,6 +139,12 @@ await session.close();
 
 ## 4. 注入宿主能力
 
+键盘栏的宿主动作可用 `EditorKeyboardAction.iconSize` 指定单个图标的逻辑像素尺寸（正有限数），不影响标签字号或回调。省略时保持原布局：带标签图标为 20，无标签图标沿用 IconTheme。仅需放大少数业务入口时在对应动作上配置，不修改整条工具栏的主题尺寸。
+
+宿主可用 `EditorKeyboardAction.iconColor` 设置单个字体图标颜色，null 保留主题默认色。显式色叠加主题前景透明度，保留禁用反馈；标签仍使用主题色，emoji 不染色。
+
+宿主可通过 `EditorKeyboardAction.iconEmoji` 提供完整 emoji（包括肤色及 ZWJ 组合），非空白时优先于必填的 `icon` 显示，保留原色并在图标槽内等比绘制，不随文字缩放。null 或空白回退 `icon`。编辑器不解释业务栏目或日期，规则由宿主配置；文字、禁用和点击行为不变。
+
 完整实现见[host_services.dart](integration_app/lib/host_services.dart)。服务在创建控制器时注入一次，未配置项保持空端口，不访问默认业务服务器。现有 `Collab*` 名称是兼容的 Dart 契约，不代表要安装协同原生库。
 
 | 需求 | 公开端口 | 宿主责任与默认行为 |

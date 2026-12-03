@@ -507,6 +507,8 @@ void main() {
             id: 'with-label',
             label: '辅助动作',
             icon: LucideIcons.compass,
+            iconColor: const Color(0xff50869f),
+            iconSize: 24,
             onPressed: () async {},
           ),
         ],
@@ -527,10 +529,93 @@ void main() {
     );
     expect(find.byTooltip('人员'), findsOneWidget);
     expect(find.text('辅助动作'), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byIcon(LucideIcons.compass)).color,
+      const Color(0xff50869f),
+    );
+    expect(
+      tester.widget<Text>(find.text('辅助动作')).style!.color,
+      isNot(const Color(0xff50869f)),
+    );
+    expect(
+      tester.getSize(find.byIcon(LucideIcons.compass)),
+      const Size(24, 24),
+    );
     await tester.tap(iconOnly);
     await tester.pumpAndSettle();
     expect(taps, 1);
   });
+
+  for (final (emoji, showLabel) in [
+    ('💪', true),
+    ('👩🏽‍💻', false),
+    ('  ', true),
+  ]) {
+    testWidgets(
+      'host keyboard emoji $emoji label=$showLabel preserves size and action',
+      (tester) async {
+        final state = _editorState(text: 'Hello');
+        state.selection = Selection.collapsed(Position(path: [0], offset: 5));
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox.shrink());
+          state.dispose();
+        });
+        var taps = 0;
+        await tester.pumpWidget(
+          _toolbarApp(
+            state,
+            keyboardActions: [
+              EditorKeyboardAction(
+                id: 'emoji',
+                label: '自检',
+                icon: LucideIcons.listChecks,
+                iconEmoji: emoji,
+                iconColor: const Color(0xff6264e8),
+                iconSize: 24,
+                showLabel: showLabel,
+                onPressed: () async {
+                  taps++;
+                },
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        final action = find.byKey(const ValueKey('editor-keyboard-host-emoji'));
+        final fallback = find.descendant(
+          of: action,
+          matching: find.byIcon(LucideIcons.listChecks),
+        );
+        if (emoji.trim().isEmpty) {
+          expect(tester.getSize(fallback), const Size(24, 24));
+          expect(tester.widget<Icon>(fallback).color, const Color(0xff6264e8));
+        } else {
+          expect(fallback, findsNothing);
+          final glyph = find.descendant(of: action, matching: find.text(emoji));
+          expect(glyph, findsOneWidget);
+          expect(tester.widget<Text>(glyph).textScaler, TextScaler.noScaling);
+          expect(tester.widget<Text>(glyph).style!.color, isNull);
+          final slot = find
+              .ancestor(of: glyph, matching: find.byType(SizedBox))
+              .first;
+          expect(tester.getSize(slot), const Size(24, 24));
+        }
+        expect(
+          find.descendant(of: action, matching: find.text('自检')),
+          showLabel ? findsOneWidget : findsNothing,
+        );
+        await tester.tap(
+          find.descendant(
+            of: action,
+            matching: find.text(showLabel ? '自检' : emoji),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(taps, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('keyboard bar and open menu follow the app brightness', (
     tester,
@@ -546,6 +631,7 @@ void main() {
         id: 'disabled',
         label: '禁用操作',
         icon: LucideIcons.plus,
+        iconColor: const Color(0xff9b751d),
         onPressed: () async => fail('Disabled action must not run'),
         enabled: false,
       ),
@@ -559,6 +645,17 @@ void main() {
       final bar = tester.widget<Container>(
         find.byKey(const ValueKey('editor-mobile-toolbar')),
       );
+      final defaultHostIcon = find.descendant(
+        of: find.byKey(const ValueKey('editor-keyboard-host-disabled')),
+        matching: find.byType(Icon),
+      );
+      expect(tester.getSize(defaultHostIcon), const Size(20, 20));
+      expect(
+        tester.widget<Icon>(defaultHostIcon).color,
+        const Color(0xff9b751d).withValues(alpha: .45),
+      );
+      await tester.tap(find.text('禁用操作'));
+      await tester.pumpAndSettle();
       final background = (bar.decoration as BoxDecoration).color!;
       final addIcon = find.byIcon(LucideIcons.circlePlus);
       final foreground = IconTheme.of(tester.element(addIcon)).color!;

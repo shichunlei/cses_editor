@@ -1,5 +1,11 @@
 # 验证索引
 
+- [键盘菜单图标颜色（2026-12-03）](keyboard-action-icon-color-20261203/report.md)
+
+- [键盘感悟、自检图标（2026-12-03）](keyboard-section-icons-20261203/report.md)
+
+- [键盘栏宿主动作独立图标尺寸（2026-12-03）](keyboard-action-icon-size-20261203/report.md)
+
 - [首行展示前缀与日导向角色换行（2026-12-03）](inline-display-prefix-20261203/report.md)
 
 - [日导向有序列表编号（2026-12-02）](daily-guidance-ordered-list-20261202/report.md)

@@ -320,7 +320,40 @@ class _EditorShortcutToolbarState extends State<EditorShortcutToolbar> {
     }
   }
 
+  /// 在 [context] 的工具栏主题内绘制借用的 [action] 图标，不持有状态或资源。
+  /// 字体图标可用宿主前景色，叠加主题前景透明度保留禁用反馈；标签仍由主题控制。
+  /// 有效 emoji 保留完整组合与原色，在固定图标槽中等比缩小；空白或 null 回退字体图标。
+  /// 尺寸优先采用动作配置，否则带标签为 20、无标签沿用主题；emoji 不随文字缩放撑开菜单。
+  Widget _hostKeyboardIcon(BuildContext context, EditorKeyboardAction action) {
+    final size =
+        action.iconSize ??
+        (action.showLabel ? 20.0 : IconTheme.of(context).size ?? 24.0);
+    final emoji = action.iconEmoji;
+    if (emoji == null || emoji.trim().isEmpty) {
+      return Icon(
+        action.icon,
+        size: action.iconSize ?? (action.showLabel ? 20.0 : null),
+        color: action.iconColor?.withValues(
+          alpha: action.iconColor!.a * (IconTheme.of(context).color?.a ?? 1),
+        ),
+      );
+    }
+    return SizedBox.square(
+      dimension: size,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          emoji,
+          maxLines: 1,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(fontSize: size, height: 1),
+        ),
+      ),
+    );
+  }
+
   /// 为借用的 [action] 构建图标及可选标签，沿用同一提示、点击和禁用逻辑。
+  /// 图标按动作的可选 iconSize 绘制；未配置时保留带标签 20、无标签跟随主题的尺寸。
   /// 返回工具栏动作，不保存业务状态或取得回调所有权。
   MobileToolbarItem _hostKeyboardItem(EditorKeyboardAction action) =>
       MobileToolbarItem.action(
@@ -335,7 +368,7 @@ class _EditorShortcutToolbarState extends State<EditorShortcutToolbar> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(action.icon, size: 20),
+                          _hostKeyboardIcon(context, action),
                           const SizedBox(width: 4),
                           Text(
                             action.label,
@@ -349,7 +382,9 @@ class _EditorShortcutToolbarState extends State<EditorShortcutToolbar> {
                       ),
                     ),
                   )
-                : Icon(action.icon),
+                : Builder(
+                    builder: (context) => _hostKeyboardIcon(context, action),
+                  ),
           ),
         ),
         actionHandler: (_, _) {
