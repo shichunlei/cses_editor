@@ -137,7 +137,9 @@ class _EditorShortcutToolbarState extends State<EditorShortcutToolbar> {
   /// 本状态拥有的无状态退格拦截器；注册到借用的键盘服务，退出前注销。
   late final CollabBlockBackspaceInterceptor _backspaceInterceptor;
   AppFlowyKeyboardService? _interceptedKeyboardService;
-  int _emptyParagraphKeyboardRequestGeneration = 0;
+
+  /// 每次选区通知、更换会话和卸载都使旧的延迟键盘请求失效。
+  int _keyboardRequestGeneration = 0;
 
   /// 当前直达事务或宿主动作的互斥令牌；更换会话后旧Future不能清除新动作状态。
   Object? _pendingActionToken;
@@ -159,38 +161,40 @@ class _EditorShortcutToolbarState extends State<EditorShortcutToolbar> {
     _inlineStyleController = _InlineStyleController(widget.editorState);
     _backspaceInterceptor = CollabBlockBackspaceInterceptor();
     widget.editorState.selectionNotifier.addListener(
-      _onSelectionMayNeedEmptyParagraphKeyboard,
+      _onSelectionMayNeedKeyboard,
     );
     _registerBackspaceInterceptorAfterLayout();
   }
 
   /// [oldWidget] 提供旧编辑器；编辑器更换时先注销旧服务/选区监听并释放旧样式控制器，
-  /// 再绑定当前编辑器并作废旧动作令牌。键盘服务和 EditorState 均由外部持有，不在此关闭。
+  /// 再绑定当前编辑器并作废旧动作令牌和延迟键盘请求。键盘服务和 EditorState 均由外部持有，不在此关闭。
   @override
   void didUpdateWidget(covariant EditorShortcutToolbar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.editorState != widget.editorState) {
+      _keyboardRequestGeneration++;
       _pendingActionToken = null;
       _unregisterBackspaceInterceptor();
       oldWidget.editorState.selectionNotifier.removeListener(
-        _onSelectionMayNeedEmptyParagraphKeyboard,
+        _onSelectionMayNeedKeyboard,
       );
       _inlineStyleController.dispose();
       _inlineStyleController = _InlineStyleController(widget.editorState);
       widget.editorState.selectionNotifier.addListener(
-        _onSelectionMayNeedEmptyParagraphKeyboard,
+        _onSelectionMayNeedKeyboard,
       );
       _registerBackspaceInterceptorAfterLayout();
     }
   }
 
-  /// 作废当前动作令牌，注销退格拦截器及选区监听，释放样式控制器；外部编辑器保持有效。
+  /// 作废当前动作令牌和延迟键盘请求，注销退格拦截器及选区监听，释放样式控制器；外部编辑器保持有效。
   @override
   void dispose() {
+    _keyboardRequestGeneration++;
     _pendingActionToken = null;
     _unregisterBackspaceInterceptor();
     widget.editorState.selectionNotifier.removeListener(
-      _onSelectionMayNeedEmptyParagraphKeyboard,
+      _onSelectionMayNeedKeyboard,
     );
     _inlineStyleController.dispose();
     super.dispose();
@@ -221,65 +225,65 @@ class _EditorShortcutToolbarState extends State<EditorShortcutToolbar> {
     _interceptedKeyboardService = null;
   }
 
-  void _onSelectionMayNeedEmptyParagraphKeyboard() {
-    final requestGeneration = ++_emptyParagraphKeyboardRequestGeneration;
-    final selection = widget.editorState.selection;
+  /// 对 Android 用户定位的折叠光标补偿键盘唤起，不改变正文或粘贴／全选菜单。
+  /// 输入连接可在系统隐藏 IME 后保持 attached，相同文字与偏移会让上游跳过 show。
+  /// 普通事务、拖动选区、已显示键盘和不可输入状态不发起补偿；每次通知作废旧请求。
+  void _onSelectionMayNeedKeyboard() {
+    final requestGeneration = ++_keyboardRequestGeneration;
+    final owner = widget.editorState;
+    final selection = owner.selection;
     if (defaultTargetPlatform != TargetPlatform.android ||
         selection == null ||
         !selection.isCollapsed ||
-        !widget.editorState.canInputAt(selection) ||
-        widget
-                .editorState
-                .selectionExtraInfo?[selectionExtraInfoDoNotAttachTextService] ==
-            true ||
-        widget.editorState.selectionUpdateReason !=
-            SelectionUpdateReason.uiEvent) {
-      return;
-    }
-    final node = widget.editorState.getNodeAtPath(selection.start.path);
-    if (node?.delta?.toPlainText().isNotEmpty != false) {
-      return;
-    }
-
-    // AppFlowy's NonDeltaTextInputService caches only TextEditingValue, which
-    // contains text and offsets but not a block path. Moving from one empty
-    // paragraph to another therefore looks unchanged and `attach()` can skip
-    // its normal platform `show()` call. Defer the workaround briefly so a
-    // successful normal attach gets the first opportunity to update insets.
-    unawaited(
-      _showKeyboardForEmptyParagraphIfStillNeeded(selection, requestGeneration),
-    );
-  }
-
-  Future<void> _showKeyboardForEmptyParagraphIfStillNeeded(
-    Selection selection,
-    int requestGeneration,
-  ) async {
-    await WidgetsBinding.instance.endOfFrame;
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    if (!mounted ||
-        requestGeneration != _emptyParagraphKeyboardRequestGeneration ||
-        widget.editorState.selection != selection ||
-        widget
-                .editorState
-                .selectionExtraInfo?[selectionExtraInfoDoNotAttachTextService] ==
-            true ||
-        ModalRoute.of(context)?.isCurrent == false ||
+        !_canReopenKeyboard(owner, selection) ||
         _editorKeyboardIsVisible(context)) {
       return;
     }
+    unawaited(_showKeyboardIfStillNeeded(owner, selection, requestGeneration));
+  }
 
-    final node = widget.editorState.getNodeAtPath(selection.start.path);
-    if (node?.delta?.toPlainText().isNotEmpty != false) {
-      return;
+  /// 判断借用的 [owner] 仍是当前可编辑会话，且 [selection] 仍是用户定位的文字光标。
+  /// 暂停事务、只读、块锁、拖动保护及路由遮挡都禁止输入；不创建或关闭借用资源。
+  bool _canReopenKeyboard(EditorState owner, Selection selection) =>
+      mounted &&
+      identical(widget.editorState, owner) &&
+      !owner.isDisposed &&
+      !owner.localTransactionsPaused &&
+      owner.selection == selection &&
+      owner.canInputAt(selection) &&
+      owner.getNodeAtPath(selection.start.path)?.delta != null &&
+      owner.selectionUpdateReason == SelectionUpdateReason.uiEvent &&
+      owner.selectionExtraInfo?[selectionExtraInfoDoNotAttachTextService] !=
+          true &&
+      ModalRoute.of(context)?.isCurrent != false;
+
+  /// 等待一帧及 100 毫秒，让 [owner] 的正常输入附着先完成，再按需显示隐藏的键盘。
+  /// [selection] 是用户定位快照；[requestGeneration] 必须仍属最新请求。
+  /// 返回 Future 在补偿或失效跳过后完成；等待期间权限或暂停代次变化即失效，即使随后恢复。
+  /// 平台失败通过原会话的宿主错误端口报告。
+  /// 不改选区和菜单，也不新建输入客户端；连接由上游选择服务附着并负责释放。
+  Future<void> _showKeyboardIfStillNeeded(
+    EditorState owner,
+    Selection selection,
+    int requestGeneration,
+  ) async {
+    final services = EditorCommandContext.of(owner).services;
+    final inputEpoch = owner.localTransactionEpoch;
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (!mounted ||
+          requestGeneration != _keyboardRequestGeneration ||
+          owner.localTransactionEpoch != inputEpoch ||
+          !_canReopenKeyboard(owner, selection) ||
+          _editorKeyboardIsVisible(context)) {
+        return;
+      }
+      owner.service.keyboardService?.enable();
+      await SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+    } catch (error, stackTrace) {
+      services.report('恢复编辑键盘失败', error, stackTrace, 'keyboard-reopen');
     }
-
-    // Selection handling has already attached (or reused) AppFlowy's text
-    // input connection and requested editor focus. Calling the platform show
-    // method directly avoids attaching a second client and fixes precisely the
-    // cached-empty-value branch where AppFlowy omitted that one method call.
-    widget.editorState.service.keyboardService?.enable();
-    await SystemChannels.textInput.invokeMethod<void>('TextInput.show');
   }
 
   /// 在当前会话执行借用[run]，用[actionLabel]报告未捕获的失败。

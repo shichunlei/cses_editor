@@ -1,0 +1,156 @@
+package:flutter_floating has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:vulcan has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:cses_common has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:flutter_easyrefresh_strong has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:loading_animation_widget has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:ai_barcode_scanner has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+00:00 +0: loading /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart
+00:00 +0: 栏目留白点击以用户事件重新唤起原末尾输入 (variant: TargetPlatform.android)
+00:01 +1: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'editor-media-source-error'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2463:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 2463
+The test description was:
+  orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +1 -1: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开 [E]
+  Test failed. See exception logs above.
+  The test description was: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+
+00:02 +1 -1: result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'editor-media-source-error'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2463:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 2463
+The test description was:
+  result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +1 -2: result 媒体块选文件、替换、同栏插入、删除、撤销并重开 [E]
+  Test failed. See exception logs above.
+  The test description was: result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+
+00:03 +1 -2: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with key
+[<'editor-keyboard-host-guidance-add-reflection'>] (considering only hit-testable widgets with a
+RenderBox): []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _action (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:432:3)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2753:13)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 432
+The test description was:
+  orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:04 +1 -3: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true [E]
+  Test failed. See exception logs above.
+  The test description was: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+
+00:04 +1 -3: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with key
+[<'editor-keyboard-host-guidance-add-reflection'>] (considering only hit-testable widgets with a
+RenderBox): []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _action (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:432:3)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2753:13)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 432
+The test description was:
+  result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +1 -4: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true [E]
+  Test failed. See exception logs above.
+  The test description was: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+
+00:05 +1 -4: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "请选择截止时间": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.openForm (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:3556:7)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:3592:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 3556
+The test description was:
+  划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +1 -5: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情 [E]
+  Test failed. See exception logs above.
+  The test description was: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情
+
+00:06 +1 -5: Some tests failed.
+
+Failing tests:
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情

@@ -1,0 +1,262 @@
+Waiting for another flutter command to release the startup lock...
+package:flutter_floating has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:vulcan has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:cses_common has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:flutter_easyrefresh_strong has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:loading_animation_widget has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:ai_barcode_scanner has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+00:00 +0: loading /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart
+00:00 +0: 栏目留白点击以用户事件重新唤起原末尾输入 (variant: TargetPlatform.android)
+00:01 +1: task 引用弹窗解绑后保存重开保留标题且移除计数
+00:02 +2: meeting 引用弹窗解绑后保存重开保留标题且移除计数
+00:02 +3: 普通和导入日导向均完整展示图片并隐藏媒体修改和引用转换入口
+00:02 +4: 记事本隐藏 Todo 直达按钮，仍能从 T 菜单添加待办并重开勾选
+00:03 +5: 展开屏记事本按共享宽度约束重排，窗口变化保留同一个文档
+00:03 +6: 已有正文缺少感悟自检时默认补齐，空块保存保留，重开不重复
+00:03 +7: 详情封面及计数为 null 时默认展示，主动保存提交默认图与正文计数
+00:04 +8: 封面回填、换图取消、位置确认、保存及重开保持同一快照
+00:05 +9: orient v10 首栏编辑多段长文，保存重开不回填摘要
+00:05 +10: result v10 首栏编辑多段长文，保存重开不回填摘要
+00:05 +11: 仅编辑首栏也弹退出确认，放弃不写入
+00:06 +12: 键盘打开时连续退格跨过可见折行，正文滚动位置始终稳定
+00:06 +13: 短视口展开样式菜单后切换成果和感悟不循环滚动或修改正文
+00:07 +14: 短视口手柄松开后的非折叠选区定位能够停止
+00:08 +15: 键盘下长按选区和拖动手柄保留双向边缘滚动
+00:10 +16: 长距离划词定位逐帧执行且视口变化使排队请求失效
+00:11 +17: 桌面自动滚动不要求移动手柄标记 (variant: TargetPlatform.macOS)
+00:11 +18: 拖选松手后停止旧动画并拒绝迟到的手柄滚动请求
+00:12 +19: 保存切换后封面标题不位移，返回保存按钮使用半透明底
+00:12 +20: 预览交付失败恢复返回入口，重试直接隐藏操作层且不重复保存
+[38;5;1m┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────[0m
+[38;5;1m│ [CSES-LOG] [ERROR] [2026-12-07 13:20:46.396] package:cses_saas/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_page.dart:232[0m
+[38;5;1m│ 🚀 成果导向编辑交互失败[0m
+[38;5;1m│ Bad state: 测试预览交付失败[0m
+[38;5;1m│ #0      main.<anonymous closure>.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:1520:30)[0m
+[38;5;1m│ #1      _SaasGuidanceEditorPageState._presentSavedPreview (package:cses_saas/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_page.dart:252:34)[0m
+[38;5;1m│ <asynchronous suspension>[0m
+[38;5;1m│ #2      _SaasGuidanceEditorPageState._load (package:cses_saas/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_page.dart:207:9)[0m
+[38;5;1m│ <asynchronous suspension>[0m
+[38;5;1m│ #3      _SaasGuidanceEditorPageState._saveContent (package:cses_saas/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_page.dart:458:11)[0m
+[38;5;1m│ <asynchronous suspension>[0m
+[38;5;1m│ [0m
+[38;5;1m└──────────────────────────────────────────────────────────────────────────────────────────────────────────────[0m
+00:12 +21: 短窗口和顶部安全区保持封面比例、操作可用及末行可见
+00:13 +22: orient 长文滚动时头图随正文移动且按钮固定，键盘打开后仍可定位末行
+00:13 +23: 统一记事本 orient empty 保持单编辑树、业务日和横格，生成视口图片
+00:13 +24: 统一记事本 orient keyboard 保持单编辑树、业务日和横格，生成视口图片
+00:14 +25: 统一记事本 orient long 保持单编辑树、业务日和横格，生成视口图片
+00:14 +26: result 长文滚动时头图随正文移动且按钮固定，键盘打开后仍可定位末行
+00:14 +27: 统一记事本 result empty 保持单编辑树、业务日和横格，生成视口图片
+00:15 +28: 统一记事本 result keyboard 保持单编辑树、业务日和横格，生成视口图片
+00:15 +29: 统一记事本 result long 保持单编辑树、业务日和横格，生成视口图片
+00:15 +30: orient 空正文 首栏必填 Toast，保留正文且补字后可保存
+00:15 +31: orient 纯空白 首栏必填 Toast，保留正文且补字后可保存
+00:15 +32: orient 仅图片 首栏必填 Toast，保留正文且补字后可保存
+00:16 +33: orient 仅视频 首栏必填 Toast，保留正文且补字后可保存
+00:16 +34: orient 图片和视频 首栏必填 Toast，保留正文且补字后可保存
+00:16 +35: orient 图片和视频保存后离开 首栏必填 Toast，保留正文且补字后可保存
+00:16 +36: result 空正文 首栏必填 Toast，保留正文且补字后可保存
+00:17 +37: result 纯空白 首栏必填 Toast，保留正文且补字后可保存
+00:17 +38: result 仅图片 首栏必填 Toast，保留正文且补字后可保存
+00:17 +39: result 仅视频 首栏必填 Toast，保留正文且补字后可保存
+00:17 +40: result 图片和视频 首栏必填 Toast，保留正文且补字后可保存
+00:17 +41: result 图片和视频保存后离开 首栏必填 Toast，保留正文且补字后可保存
+00:17 +42: orient 提交首栏必填 existing-empty
+00:18 +43: orient 提交首栏必填 existing-whitespace
+00:18 +44: orient 提交首栏必填 existing-other-sections
+00:18 +45: orient 提交首栏必填 existing-role-primary
+00:18 +46: orient 提交首栏必填 existing-clear
+00:18 +47: orient 提交首栏必填 existing-valid
+00:18 +48: result 提交首栏必填 existing-empty
+00:18 +49: result 提交首栏必填 existing-whitespace
+00:18 +50: result 提交首栏必填 existing-other-sections
+00:18 +51: result 提交首栏必填 existing-role-primary
+00:18 +52: result 提交首栏必填 existing-clear
+00:19 +53: result 提交首栏必填 existing-valid
+00:19 +54: 保存业务失败后正文可继续编辑，重试提交最新正文
+00:19 +55: 保存异常后正文可继续编辑，重试提交最新正文
+00:19 +56: 保存后离开失败时留在原正文，继续修改后再离开只提交最新内容
+00:19 +57: 快速重复保存与回执等待期间再次点击只发一次保存请求
+00:19 +58: 顶部保存时卸载页面，迟到的保存回执不发布事件或重读详情
+00:19 +59: 顶部保存时替换文档存储，迟到的保存回执不发布事件或重读详情
+00:19 +60: 保存后离开时卸载页面，迟到的保存回执不发布事件或重读详情
+00:19 +61: 保存后离开时替换文档存储，迟到的保存回执不发布事件或重读详情
+00:20 +62: 原模板交付 valid 保存后已有详情只读取一次
+00:20 +63: 原模板交付 null 保存后已有详情只读取一次
+00:20 +64: 原模板交付 empty 保存后已有详情只读取一次
+00:20 +65: 原模板交付 unsupported 保存后已有详情只读取一次
+00:20 +66: 原模板交付重读失败保留已保存结果，重试只再读详情
+00:20 +67: 历史视图标记不隐藏实际栏目且不触发保存
+00:20 +68: 旧模板标记的正文可编辑，保存写入 v10 并保留块身份与扩展
+00:20 +69: 旧富文本保留编辑，跨端不支持的数据阻止覆盖原记录
+00:21 +70: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'editor-media-source-error'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2460:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 2460
+The test description was:
+  orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:21 +70 -1: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开 [E]
+  Test failed. See exception logs above.
+  The test description was: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+
+00:21 +70 -1: result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'editor-media-source-error'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2460:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 2460
+The test description was:
+  result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:22 +70 -2: result 媒体块选文件、替换、同栏插入、删除、撤销并重开 [E]
+  Test failed. See exception logs above.
+  The test description was: result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+
+00:22 +70 -2: 保存后离开用正式 ID 启动重读，读取尚未完成也返回保存成功
+00:22 +71 -2: 保存后等待详情期间卸载页面，迟到失败不弹 Toast 或改变保存结果
+00:22 +72 -2: 已有记录重读使用原 ID，宿主卸载后不应用迟到详情
+00:22 +73 -2: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=false
+00:22 +74 -2: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with key
+[<'editor-keyboard-host-guidance-add-reflection'>] (considering only hit-testable widgets with a
+RenderBox): []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _action (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:432:3)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2746:13)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 432
+The test description was:
+  orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:23 +74 -3: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true [E]
+  Test failed. See exception logs above.
+  The test description was: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+
+00:23 +74 -3: orient 记事本长文、多业务条目、自定义栏目保存并重开同一记录
+00:24 +75 -3: result 移除感悟自检直接删除正文，再添加为空栏目 restore=false
+00:25 +76 -3: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _HitTestableWidgetFinder:<Found 0 widgets with key
+[<'editor-keyboard-host-guidance-add-reflection'>] (considering only hit-testable widgets with a
+RenderBox): []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _action (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:432:3)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:2746:13)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 432
+The test description was:
+  result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:25 +76 -4: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true [E]
+  Test failed. See exception logs above.
+  The test description was: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+
+00:25 +76 -4: result 记事本长文、多业务条目、自定义栏目保存并重开同一记录
+00:26 +77 -4: 手输 @ 多选，取消保留原选区，确认一次插入并撤销
+00:27 +78 -4: 手输 @ 选人期间撤销编辑权限，迟到结果不改正文
+00:27 +79 -4: 菜单 @ 多选，取消保留原选区，确认一次插入并撤销
+00:27 +80 -4: 菜单 @ 选人期间撤销编辑权限，迟到结果不改正文
+00:27 +81 -4: SaaS 多选一次填入同一业务行，按真实 ID 去重且取消保留空行
+00:28 +82 -4: 人员选择期间撤销编辑权限后丢弃迟到的多选结果并保留空业务行
+00:28 +83 -4: orient 顶部默认只显示返回和保存
+00:28 +84 -4: result 顶部默认只显示返回和保存
+00:28 +85 -4: 键盘感悟自检与栏目图标一致且仍能新增栏目
+00:28 +86 -4: 公共栏目表单取消不改正文，确认名称后支持撤销和重做
+00:28 +87 -4: 公共退出菜单继续编辑和取消均保留修改，保存后离开只提交一次
+00:28 +88 -4: 多个 @ 后换行的角色段落共用文字、选区和操作菜单坐标
+00:29 +89 -4: 划词文字链接复用底部表单，支持校验、新增、编辑、移除与撤销
+00:29 +90 -4: 划词创建的会议以行内引用保存并在重开后派发详情
+00:29 +91 -4: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "请选择截止时间": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.openForm (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:3549:7)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart:3585:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart line 3549
+The test description was:
+  划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:30 +91 -5: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情 [E]
+  Test failed. See exception logs above.
+  The test description was: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情
+
+00:30 +91 -5: 选人取消后划词浮层仍在时返回并继续编辑不触发构建期间权限通知
+00:30 +92 -5: 正文格式不支持时展示具体原因，重试不创建编辑器或覆盖记录
+00:30 +93 -5: Some tests failed.
+
+Failing tests:
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: orient 媒体块选文件、替换、同栏插入、删除、撤销并重开
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: orient 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: result 媒体块选文件、替换、同栏插入、删除、撤销并重开
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: result 移除感悟自检直接删除正文，再添加为空栏目 restore=true
+  /System/Volumes/Data/workspace/cses/cses.saas/test/modules/mutualism/presentation/orient_result/editor/saas_guidance_editor_flow_test.dart: 划词任务表单预填本次标题，成功后保存原生引用并可在重开后打开详情

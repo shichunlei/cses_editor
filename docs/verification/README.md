@@ -1,5 +1,7 @@
 # 验证索引
 
+- [Android 原输入区键盘恢复（2026-12-07）](keyboard-reopen-20261207/report.md)
+
 - [键盘菜单图标颜色（2026-12-03）](keyboard-action-icon-color-20261203/report.md)
 
 - [键盘感悟、自检图标（2026-12-03）](keyboard-section-icons-20261203/report.md)

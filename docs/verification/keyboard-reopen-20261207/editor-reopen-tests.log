@@ -1,0 +1,17 @@
+00:00 +0: loading /System/Volumes/Data/workspace/cses_editor/test/editor_keyboard_reopen_test.dart
+00:00 +0: 隐藏键盘后点击原位置恢复输入并执行粘贴 text=已有导向内容 (variant: TargetPlatform.android)
+00:00 +1: 隐藏键盘后点击原位置恢复输入并执行全选 text=已有导向内容 (variant: TargetPlatform.android)
+00:01 +2: 隐藏键盘后点击原位置恢复输入并执行粘贴 text= (variant: TargetPlatform.android)
+00:01 +3: 连接关闭后原输入区可重新附着 platform (variant: TargetPlatform.android)
+00:01 +4: 连接关闭后原输入区可重新附着 toolbar (variant: TargetPlatform.android)
+00:01 +5: 键盘显示期间点击后立即收起不会被迟到补偿重开 (variant: TargetPlatform.android)
+00:01 +6: 等待键盘补偿时 readonly 不抢回输入 (variant: TargetPlatform.android)
+00:01 +7: 等待键盘补偿时 pause 不抢回输入 (variant: TargetPlatform.android)
+00:01 +8: 等待键盘补偿时 guard 不抢回输入 (variant: TargetPlatform.android)
+00:01 +9: 等待键盘补偿时 drag 不抢回输入 (variant: TargetPlatform.android)
+00:01 +10: 等待键盘补偿时 unmount 不抢回输入 (variant: TargetPlatform.android)
+00:01 +11: 等待键盘补偿时 covered 不抢回输入 (variant: TargetPlatform.android)
+00:01 +12: 等待键盘补偿时 transaction 不抢回输入 (variant: TargetPlatform.android)
+00:01 +13: 等待键盘补偿时 pause-resume 不抢回输入 (variant: TargetPlatform.android)
+00:02 +14: 等待键盘补偿时 replace 不抢回输入 (variant: TargetPlatform.android)
+00:02 +15: All tests passed!

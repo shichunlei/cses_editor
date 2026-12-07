@@ -88,6 +88,16 @@ final view = DocumentEditorView(
 
 这里的 `savedDocument`来自宿主存储，`hostServices`是本会话注入值，`context`来自当前页面。完整模板将三者串在同一个生命周期内。`EditorConfiguration.local`提供离线功能集合；`EditorViewConfiguration`用于皮肤、块展示及宿主工具栏动作。通用 `DocumentEditorController`不会自动继承 `LocalEditorController`的事务容量保护；宿主若要求强制块白名单或容量约束，应在自身数据/事务边界校验，不能把菜单配置当作外部JSON验证器。
 
+## 移动端键盘与选区菜单
+
+`EditorInteractionShell` 复用 `EditorShortcutToolbar` 的 Android 键盘恢复逻辑。用户在键盘隐藏后定位可输入的折叠光标时，即使文字和偏移没有变化，也会在正常输入附着后补发平台显示请求；空段落和已有正文采用相同规则，不重建输入客户端，不改选区、正文或撤销历史。粘贴、全选继续由原 `CollabMobileSelectionMenu` 和上游浮栏处理，显示菜单不替代键盘恢复。
+
+宿主实现栏目留白等定位入口时，须通过 `updateSelectionWithReason(..., reason: SelectionUpdateReason.uiEvent, customSelectionType: SelectionType.inline, extraInfo: null)` 发布用户事件并处理返回的 Future；不可只赋值 `selection`，否则会继承前一次事务或拖动的附加状态。普通事务不得伪装成点击事件。
+
+键盘恢复只针对 Android 的有效文字光标。每次选区通知、编辑器替换及组件卸载都会使旧请求失效；延迟窗口后再次校验会话、输入权限代次、暂停状态、块级输入权限、拖动保护、路由与键盘可见性。借用的输入服务仍由上游管理，平台失败交给所属宿主 `onError`。只读、暂停、遮挡和事务更新不应把用户关闭的键盘重新弹出。
+
+回归覆盖原光标重复点击、空段落、保留连接和连接关闭两种收起方式、栏目留白、粘贴/全选，以及等待期间退出、替换会话、只读和暂停恢复。桌面 Widget 测试须直接驱动移动手势使用的选区事件；Android 主题不会改变上游按实际操作系统选择的手势实现，系统返回键、IME 收起按钮和真实手指点击仍须在 Android 真机补测。
+
 ## 3. 离线保存与重开
 
 可直接复制的实现位于[offline_document.dart](integration_app/lib/offline_document.dart)：
