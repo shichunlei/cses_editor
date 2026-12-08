@@ -1,5 +1,7 @@
 # 验证索引
 
+- [文档封面公共图库替换（2026-12-08）](document-cover-gallery-20261208/report.md)
+
 - [Android 原输入区键盘恢复（2026-12-07）](keyboard-reopen-20261207/report.md)
 
 - [键盘菜单图标颜色（2026-12-03）](keyboard-action-icon-color-20261203/report.md)

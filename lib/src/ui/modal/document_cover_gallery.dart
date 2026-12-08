@@ -2,7 +2,7 @@ import 'package:cses_editor/src/model/document_cover_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// 将桌面静态清单显示为分组图库；缩略图失败仍可选择CSES原图，不执行业务保存。
+/// 将默认公共图库清单显示为分组图库；缩略图失败仍可选择CSES原图，不执行业务保存。
 /// 父组件提供滚动区域，本视图只按宽度排三列/四列，不拥有业务控制器。
 ///
 /// ```dart
@@ -27,7 +27,7 @@ class DocumentCoverGallery extends StatelessWidget {
   /// 借用的点击回调，收到清单原记录；缩略图错误不阻止回调。
   final ValueChanged<DocumentCoverImage> onSelected;
 
-  /// 在 [context] 中按父宽度展示有限的20张清单；不持有滚动状态，网络图片失败显示占位。
+  /// 在 [context] 中按父宽度展示静态图库清单；不持有滚动状态，网络图片失败显示占位。
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => Column(
