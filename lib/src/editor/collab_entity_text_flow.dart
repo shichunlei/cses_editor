@@ -1,5 +1,6 @@
 import 'package:applowy_editor_fork/applowy_editor_fork.dart';
 import 'package:cses_editor/src/editor/collab_inline_entity_mention.dart';
+import 'package:cses_editor/src/editor/editor_inline_line_box.dart';
 import 'package:cses_editor/src/model/collab_inline_formula.dart';
 import 'package:cses_editor/src/model/collab_mention_tap.dart';
 import 'package:cses_editor/src/model/collab_user_mention.dart';
@@ -130,7 +131,17 @@ final class CollabEntityTextFlow {
         : TextSpan(
             style: projected.style,
             children: [
-              _DisplayPrefixSpan(child: prefix),
+              prefix is EditorInlineLineBox
+                  ? _DisplayPrefixSpan(
+                      child: prefix,
+                      alignment: PlaceholderAlignment.baseline,
+                      baseline: TextBaseline.alphabetic,
+                      style: TextStyle(
+                        fontSize: prefix.style.fontSize ?? 16,
+                        height: 1,
+                      ),
+                    )
+                  : _DisplayPrefixSpan(child: prefix),
               projected,
             ],
           );
@@ -199,9 +210,13 @@ final class CollabEntityTextFlow {
 
 /// 标识仅展示的行内前缀，使光标测量能找到包含前缀的正文而非胶囊内部文字。
 final class _DisplayPrefixSpan extends WidgetSpan {
-  /// [child] 是借用的前缀 Widget，按首行中线排版，不拥有业务资源。
-  const _DisplayPrefixSpan({required super.child})
-    : super(alignment: PlaceholderAlignment.middle);
+  /// [child] 是借用的前缀 Widget；默认按首行中线排版，配合 [EditorInlineLineBox] 时使用 [alignment]、[baseline] 与 [style] 对齐文字基线。
+  const _DisplayPrefixSpan({
+    required super.child,
+    super.alignment = PlaceholderAlignment.middle,
+    super.baseline,
+    super.style,
+  });
 }
 
 /// Marks an expanded title so caret geometry can locate the display paragraph.

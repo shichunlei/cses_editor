@@ -15,6 +15,7 @@ export 'src/editor/editor_preview_block.dart' show buildEditorChildBlock;
 export 'src/editor/blockcraft_json_codec.dart' show BlockCraftJsonCodec;
 export 'src/editor/blockcraft_snapshot_view.dart'
     show blockCraftSnapshotBuilders, blockCraftSnapshotRootStyle;
+export 'src/editor/editor_inline_line_box.dart' show EditorInlineLineBox;
 export 'src/editor/editor_text_presentation.dart';
 export 'src/editor/document_editor_commands.dart'
     show handleDocumentParagraphEnter, applyDocumentBlockShortcut;

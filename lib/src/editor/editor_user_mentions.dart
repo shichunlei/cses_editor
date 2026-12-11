@@ -165,11 +165,16 @@ InlineSpan decorateEditorUserMention(
   final display = CollabEditorDisplayScope.maybeOf(context);
   var offset = index;
   final children = <InlineSpan>[];
+  final baseStyle = after.style ?? before.style;
+  final spanStyle = baseStyle == null
+      ? null
+      : TextStyle(fontSize: baseStyle.fontSize, height: 1);
   for (final rune in text.text.runes) {
     children.add(
       rune == 0xfffc
           ? WidgetSpan(
               alignment: PlaceholderAlignment.middle,
+              style: spanStyle,
               child: MediaQuery.withNoTextScaling(
                 child: CollabEditorDisplayScope(
                   services: EditorCommandContext.of(state).services,
@@ -187,10 +192,7 @@ InlineSpan decorateEditorUserMention(
                     offset: offset,
                     name: mention.name,
                     userId: mention.id,
-                    style:
-                        after.style ??
-                        before.style ??
-                        const TextStyle(fontSize: 16),
+                    style: baseStyle ?? const TextStyle(fontSize: 16),
                   ),
                 ),
               ),
@@ -199,7 +201,7 @@ InlineSpan decorateEditorUserMention(
     );
     offset += rune > 0xffff ? 2 : 1;
   }
-  return TextSpan(children: children);
+  return TextSpan(style: baseStyle, children: children);
 }
 
 /// 在借用[context]的同段[editorState]选区打开原生用户选择并插入对象。

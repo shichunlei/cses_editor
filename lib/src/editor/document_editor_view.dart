@@ -806,6 +806,10 @@ InlineSpan decorateEditorTextSpan(
     );
   }
   if (latex is String || mention is String) {
+    final baseStyle = decorated.style ?? before.style;
+    final spanStyle = baseStyle == null
+        ? null
+        : TextStyle(fontSize: baseStyle.fontSize, height: 1);
     var offset = index;
     final spans = <InlineSpan>[];
     for (final rune in text.text.runes) {
@@ -813,6 +817,7 @@ InlineSpan decorateEditorTextSpan(
         spans.add(
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
+            style: spanStyle,
             child:
                 mention is String &&
                     const {
@@ -861,7 +866,7 @@ InlineSpan decorateEditorTextSpan(
       }
       offset += rune > 0xffff ? 2 : 1;
     }
-    return TextSpan(children: spans);
+    return TextSpan(style: decorated.style ?? before.style, children: spans);
   }
   final superscript = attributes?[csesSuperscriptAttribute] == true;
   final subscript = attributes?[csesSubscriptAttribute] == true;

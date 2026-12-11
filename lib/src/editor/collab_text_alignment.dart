@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:applowy_editor_fork/applowy_editor_fork.dart';
 import 'package:cses_editor/src/model/collab_block_colors.dart';
@@ -9,6 +10,7 @@ import 'package:cses_editor/src/editor/collab_entity_text_flow.dart';
 import 'package:cses_editor/src/editor/core/editor_command_context.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// 两端对齐由 Flutter 原生排版；分散对齐使用相同文本和 UTF-16 偏移展开字距。
 TextAlign collabTextAlign(Node node) =>
@@ -46,18 +48,13 @@ class CollabTextAlignmentBuilder extends BlockComponentBuilder {
   /// 宿主的纯展示回调；前缀不写入模型，其生命周期由块视图管理。
   final Widget? Function(BuildContext context, Node node)? inlinePrefixBuilder;
 
-  /// 在借用的[context]中构建原生或有展示映射的文字，保留宿主列表标记。
+  /// 在借用的[context]中构建共用文字块，保留宿主列表/引用标记、段落占位策略及光标垂直校正。
   @override
   BlockComponentWidget build(BlockComponentContext context) {
     final prefix = inlinePrefixBuilder?.call(
       context.buildContext,
       context.node,
     );
-    if (context.node.attributes[blockComponentAlign] != 'distributed' &&
-        !hasFlowingEntityMention(context.node) &&
-        prefix == null) {
-      return standard.build(context);
-    }
     final original = standard.build(context);
     return _CollabTextBlock(
       key: context.node.key,
@@ -105,7 +102,8 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
         BlockComponentConfigurable,
         BlockComponentBackgroundColorMixin,
         NestedBlockComponentStatefulWidgetMixin,
-        BlockComponentTextDirectionMixin {
+        BlockComponentTextDirectionMixin,
+        BlockComponentAlignMixin {
   @override
   final forwardKey = GlobalKey(debugLabel: 'collab-rich-text');
   @override
@@ -121,9 +119,66 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
         showCollabEntityMentionActions(context, editorState, node, offset),
   );
 
-  /// Disposes the title gesture recognizers owned by this block.
+  /// 段落块占位显示标记；仅在包装 ParagraphBlockComponentBuilder 时按选区或宿主回调更新。
+  bool _showPlaceholder = false;
+
+  /// 初始化段落占位监听，与原生 ParagraphBlockComponent 保持一致。
+  @override
+  void initState() {
+    super.initState();
+    if (widget.standard is ParagraphBlockComponentBuilder) {
+      editorState.selectionNotifier.addListener(_onSelectionChange);
+      _syncShowPlaceholder(notify: false);
+    }
+  }
+
+  /// 在 [oldWidget] 变更构建器或节点路径时同步占位监听与显示状态。
+  @override
+  void didUpdateWidget(covariant _CollabTextBlock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final had = oldWidget.standard is ParagraphBlockComponentBuilder;
+    final has = widget.standard is ParagraphBlockComponentBuilder;
+    if (!had && has) {
+      editorState.selectionNotifier.addListener(_onSelectionChange);
+      _syncShowPlaceholder(notify: false);
+    } else if (had && !has) {
+      editorState.selectionNotifier.removeListener(_onSelectionChange);
+      _showPlaceholder = false;
+    } else if (has &&
+        (oldWidget.standard != widget.standard ||
+            !oldWidget.node.path.equals(widget.node.path))) {
+      _syncShowPlaceholder(notify: false);
+    }
+  }
+
+  /// 响应选区变化，按段落占位规则刷新 [_showPlaceholder]。
+  void _onSelectionChange() => _syncShowPlaceholder(notify: true);
+
+  /// 按当前选区或段落构建器的 showPlaceholder 回调计算占位显示状态；[notify] 控制是否触发重建。
+  void _syncShowPlaceholder({required bool notify}) {
+    final standard = widget.standard;
+    if (standard is! ParagraphBlockComponentBuilder) return;
+    final selection = editorState.selection;
+    final next = standard.showPlaceholder != null
+        ? standard.showPlaceholder!(editorState, node)
+        : (selection != null &&
+              selection.isSingle &&
+              selection.start.path.equals(node.path));
+    if (next != _showPlaceholder) {
+      if (notify && mounted) {
+        setState(() => _showPlaceholder = next);
+      } else {
+        _showPlaceholder = next;
+      }
+    }
+  }
+
+  /// 释放本块持有的点击识别器并注销段落占位选区监听。
   @override
   void dispose() {
+    if (widget.standard is ParagraphBlockComponentBuilder) {
+      editorState.selectionNotifier.removeListener(_onSelectionChange);
+    }
     _flow.dispose();
     super.dispose();
   }
@@ -230,39 +285,268 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
     );
   }
 
-  /// Locates the caret for document [position] in the expanded paragraph.
-  /// [shiftWithBaseOffset] adds the rich-text origin within the block.
+  /// 定位正文 [position] 对应的光标矩形；[shiftWithBaseOffset] 控制是否叠加块内偏移。
+  /// 非空段落统一通过正文 RenderParagraph 计算并校正尾随空格与行内对象(U+FFFC)边界的纵坐标与高度，
+  /// 避免大行高下光标在刚插入 @ 空格后偏上、删除空格后下坠或高度跳变。
   @override
   Rect? getCursorRectInPosition(
     Position position, {
     bool shiftWithBaseOffset = false,
   }) {
-    if (!_flow.isExpanded) {
-      return super.getCursorRectInPosition(
-        position,
-        shiftWithBaseOffset: shiftWithBaseOffset,
-      );
-    }
     if (position.offset < 0 || position.offset > node.delta!.length) {
       return null;
     }
-    final paragraph = _flow.paragraphIn(
-      forwardKey.currentContext?.findRenderObject(),
-    );
+    if (!_flow.isExpanded && node.delta!.isEmpty) {
+      final raw = super.getCursorRectInPosition(
+        position,
+        shiftWithBaseOffset: shiftWithBaseOffset,
+      );
+      if (raw == null || raw.height <= 0) return raw;
+      final baseStyle = textStyleWithTextSpan();
+      final glyphHeight = _measureTightGlyphHeight(
+        baseStyle.fontSize != null
+            ? baseStyle
+            : editorState.editorStyle.textStyleConfiguration.text,
+        textDirection(),
+        TextScaler.linear(editorState.editorStyle.textScaleFactor),
+        raw.height,
+      );
+      final height = math.min(glyphHeight, raw.height);
+      final top = raw.top + (raw.height - height) / 2;
+      return Rect.fromLTWH(raw.left, top, raw.width, height);
+    }
+    final paragraph = _bodyParagraph();
     if (paragraph == null ||
         !paragraph.hasSize ||
         (kDebugMode && paragraph.debugNeedsLayout)) {
       return null;
     }
-    final caret = TextPosition(offset: _flow.toDisplay(position.offset));
+    final displayOffset = _flow.isExpanded
+        ? _flow.toDisplay(position.offset)
+        : position.offset;
+    final caret = TextPosition(offset: displayOffset);
     final origin = paragraph.getOffsetForCaret(caret, Rect.zero);
     final width = editorState.editorStyle.cursorWidth;
+    final (:top, :height) = _alignedCursorVerticalBounds(
+      paragraph,
+      displayOffset,
+      origin.dy,
+      paragraph.getFullHeightForCaret(caret),
+    );
     return Rect.fromLTWH(
       math.max(0, origin.dx - width / 2),
-      origin.dy,
+      top,
       width,
-      paragraph.getFullHeightForCaret(caret),
+      height,
     ).shift(baseOffset(shiftWithBaseOffset: shiftWithBaseOffset));
+  }
+
+  /// 在 [forwardKey] 子树中定位正文 RenderParagraph，跳过占位文本及内嵌 WidgetSpan 内部文字。
+  RenderParagraph? _bodyParagraph() {
+    final root = forwardKey.currentContext?.findRenderObject();
+    if (_flow.isExpanded) {
+      return _flow.paragraphIn(root);
+    }
+
+    /// 递归查找 [object] 下由主正文构造的 RenderParagraph（根 TextSpan 必含非空 children），
+    /// 命中任意 RenderParagraph 后不再深入其 WidgetSpan 子树。
+    RenderParagraph? findBody(RenderObject? object) {
+      if (object is RenderParagraph) {
+        final span = object.text;
+        if (span is TextSpan && span.children != null) {
+          return object;
+        }
+        return null;
+      }
+      RenderParagraph? result;
+      object?.visitChildren((child) => result ??= findBody(child));
+      return result;
+    }
+
+    return findBody(root);
+  }
+
+  /// 校正 [paragraph] 在显示偏移 [displayOffset] 处的光标纵坐标 [rawTop] 与高度 [rawHeight]。
+  /// 普通字符与尾随空格统一按 tight 字形框对齐，消除大行高下 EOT 尾随空格偏上及行内/行末高度跳变；
+  /// 行内对象(U+FFFC)前后按所在行框居中至标准字形高度，避免删除尾随空格后光标下坠或跳变。
+  /// 手动换行(\n)形成的空行与无可用行框场景保留引擎原始坐标。
+  ({double top, double height}) _alignedCursorVerticalBounds(
+    RenderParagraph paragraph,
+    int displayOffset,
+    double rawTop,
+    double rawHeight,
+  ) {
+    final plain = paragraph.text.toPlainText();
+    if (plain.isEmpty || displayOffset < 0 || displayOffset > plain.length) {
+      return (top: rawTop, height: rawHeight);
+    }
+    if (displayOffset < plain.length) {
+      final codeUnit = plain.codeUnitAt(displayOffset);
+      if (codeUnit == 0x0A) {
+        if (displayOffset > 0 && plain.codeUnitAt(displayOffset - 1) != 0x0A) {
+          return _boundsForCharacter(
+            paragraph,
+            displayOffset - 1,
+            plain.codeUnitAt(displayOffset - 1),
+            rawTop,
+            rawHeight,
+          );
+        }
+        return _centeredGlyphBoundsInRect(paragraph, rawTop, rawHeight);
+      }
+      return _boundsForCharacter(
+        paragraph,
+        displayOffset,
+        codeUnit,
+        rawTop,
+        rawHeight,
+      );
+    }
+    if (displayOffset <= 0 || plain.codeUnitAt(displayOffset - 1) == 0x0A) {
+      return _centeredGlyphBoundsInRect(paragraph, rawTop, rawHeight);
+    }
+    final lastIndex = displayOffset - 1;
+    final lastRange = TextSelection(
+      baseOffset: lastIndex,
+      extentOffset: displayOffset,
+    );
+    final lineBoxes = paragraph.getBoxesForSelection(
+      lastRange,
+      boxHeightStyle: ui.BoxHeightStyle.max,
+    );
+    if (lineBoxes.isEmpty) {
+      return (top: rawTop, height: rawHeight);
+    }
+    final lineBox = lineBoxes.last;
+    if (rawTop >= lineBox.bottom - 0.5) {
+      return _centeredGlyphBoundsInRect(paragraph, rawTop, rawHeight);
+    }
+    return _boundsForCharacter(
+      paragraph,
+      lastIndex,
+      plain.codeUnitAt(lastIndex),
+      rawTop,
+      rawHeight,
+      useLastBox: true,
+    );
+  }
+
+  /// 按 [paragraph] 中索引 [charIndex]（码元为 [codeUnit]）的字符盒计算光标纵坐标与高度。
+  /// [useLastBox] 为 true 时取该范围末尾盒；无有效盒时回退 [rawTop] 与 [rawHeight]。
+  ({double top, double height}) _boundsForCharacter(
+    RenderParagraph paragraph,
+    int charIndex,
+    int codeUnit,
+    double rawTop,
+    double rawHeight, {
+    bool useLastBox = false,
+  }) {
+    final range = TextSelection(
+      baseOffset: charIndex,
+      extentOffset: charIndex + 1,
+    );
+    final lineBoxes = paragraph.getBoxesForSelection(
+      range,
+      boxHeightStyle: ui.BoxHeightStyle.max,
+    );
+    if (lineBoxes.isEmpty) {
+      return (top: rawTop, height: rawHeight);
+    }
+    final lineBox = useLastBox ? lineBoxes.last : lineBoxes.first;
+    if (codeUnit != 0xFFFC) {
+      final tightBoxes = paragraph.getBoxesForSelection(
+        range,
+        boxHeightStyle: ui.BoxHeightStyle.tight,
+      );
+      if (tightBoxes.isNotEmpty) {
+        final tight = useLastBox ? tightBoxes.last : tightBoxes.first;
+        final tightHeight = tight.bottom - tight.top;
+        final lineHeight = lineBox.bottom - lineBox.top;
+        if (tightHeight > 0 && lineHeight > 0) {
+          final height = math.min(tightHeight, lineHeight);
+          final top = tight.top.clamp(lineBox.top, lineBox.bottom - height);
+          return (top: top, height: height);
+        }
+      }
+    }
+    return _centeredGlyphBoundsInLine(paragraph, lineBox, rawHeight);
+  }
+
+  /// 将基于 [paragraph] 测得的标准字形高度垂直居中于从 [rawTop] 开始、高为 [rawHeight] 的行框内。
+  ({double top, double height}) _centeredGlyphBoundsInRect(
+    RenderParagraph paragraph,
+    double rawTop,
+    double rawHeight,
+  ) {
+    if (rawHeight <= 0) {
+      return (top: rawTop, height: rawHeight);
+    }
+    final baseStyle =
+        paragraph.text.style ??
+        editorState.editorStyle.textStyleConfiguration.text;
+    final glyphHeight = _measureTightGlyphHeight(
+      baseStyle,
+      paragraph.textDirection,
+      paragraph.textScaler,
+      rawHeight,
+    );
+    final height = math.min(glyphHeight, rawHeight);
+    final top = rawTop + (rawHeight - height) / 2;
+    return (top: top, height: height);
+  }
+
+  /// 使用 [paragraph] 当前字号与缩放测得标准字形高度，并在 [lineBox] 内垂直居中。
+  /// 无法测得有效高度时回退 [fallbackHeight] 且不超过行框高度。
+  ({double top, double height}) _centeredGlyphBoundsInLine(
+    RenderParagraph paragraph,
+    TextBox lineBox,
+    double fallbackHeight,
+  ) {
+    final lineHeight = lineBox.bottom - lineBox.top;
+    if (lineHeight <= 0) {
+      return (top: lineBox.top, height: fallbackHeight);
+    }
+    final baseStyle =
+        paragraph.text.style ??
+        editorState.editorStyle.textStyleConfiguration.text;
+    final glyphHeight = _measureTightGlyphHeight(
+      baseStyle,
+      paragraph.textDirection,
+      paragraph.textScaler,
+      fallbackHeight,
+    );
+    final height = math.min(glyphHeight, lineHeight);
+    final top = lineBox.top + (lineHeight - height) / 2;
+    return (top: top, height: height);
+  }
+
+  /// 按 [style]、[direction] 与 [scaler] 测量单字符紧贴字形高度；测量失败时返回 [fallbackHeight]。
+  double _measureTightGlyphHeight(
+    TextStyle style,
+    TextDirection direction,
+    TextScaler scaler,
+    double fallbackHeight,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(text: ' ', style: style),
+      textDirection: direction,
+      textScaler: scaler,
+    )..layout();
+    try {
+      final boxes = painter.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 1),
+        boxHeightStyle: ui.BoxHeightStyle.tight,
+      );
+      if (boxes.isNotEmpty) {
+        final measured = boxes.first.bottom - boxes.first.top;
+        if (measured > 0) {
+          return measured;
+        }
+      }
+      return fallbackHeight;
+    } finally {
+      painter.dispose();
+    }
   }
 
   /// 按[direction]复用宿主的列表标记；未自定义时保留原有默认标记。
@@ -332,68 +616,79 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
     );
     final marker = _marker(direction);
     final distributed = node.attributes[blockComponentAlign] == 'distributed';
-    Widget text = LayoutBuilder(
-      builder: (context, constraints) {
-        return AppFlowyRichText(
-          key: forwardKey,
-          delegate: this,
-          node: node,
-          editorState: editorState,
-          textAlign: textAlign,
-          textDirection: direction,
-          placeholderText: widget.inlinePrefix == null ? placeholderText : '',
-          placeholderTextSpanDecorator: (span) => span.updateTextStyle(
-            placeholderTextStyleWithTextSpan(textSpan: span),
-          ),
-          textSpanDecorator: (span) {
-            var styled = span.updateTextStyle(
-              textStyleWithTextSpan(textSpan: span),
-            );
-            if (node.type == TodoListBlockKeys.type &&
-                node.attributes[TodoListBlockKeys.checked] == true) {
-              styled = styled.updateTextStyle(
-                TextStyle(
-                  decoration: TextDecoration.lineThrough,
-                  color: Colors.grey.shade400,
+    final effectivePlaceholder = widget.inlinePrefix != null
+        ? ''
+        : widget.standard is ParagraphBlockComponentBuilder
+        ? (_showPlaceholder ? placeholderText : ' ')
+        : placeholderText;
+
+    /// 构建包含当前正文装饰与可选分散排版（依赖 [maxWidth]）的 AppFlowyRichText。
+    Widget buildRichText(double? maxWidth) => AppFlowyRichText(
+      key: forwardKey,
+      delegate: this,
+      node: node,
+      editorState: editorState,
+      textAlign: alignment?.toTextAlign ?? textAlign,
+      textDirection: direction,
+      placeholderText: effectivePlaceholder,
+      placeholderTextSpanDecorator: (span) => span.updateTextStyle(
+        placeholderTextStyleWithTextSpan(textSpan: span),
+      ),
+      textSpanDecorator: (span) {
+        var styled = span.updateTextStyle(
+          textStyleWithTextSpan(textSpan: span),
+        );
+        if (node.type == TodoListBlockKeys.type &&
+            node.attributes[TodoListBlockKeys.checked] == true) {
+          styled = styled.updateTextStyle(
+            TextStyle(
+              decoration: TextDecoration.lineThrough,
+              color: Colors.grey.shade400,
+            ),
+          );
+        }
+        // AppFlowy 同时用此回调修饰单个格式分段；只有完整树参与行布局。
+        if (span.children == null) return styled;
+        if (widget.inlinePrefix != null && node.delta!.isEmpty) {
+          styled = styled.copyWith(
+            children: [
+              TextSpan(
+                text: placeholderText,
+                style: placeholderTextStyleWithTextSpan(textSpan: span),
+              ),
+            ],
+          );
+        }
+        // 当前宿主只提供图标，投影继续负责字号、颜色、换行及原子偏移，不缓存初始服务。
+        styled = _flow.project(
+          styled,
+          prefix: widget.inlinePrefix,
+          mentionIconResolver: EditorCommandContext.of(
+            editorState,
+          ).services.mentionIconResolver,
+        );
+        return !distributed || maxWidth == null
+            ? styled
+            : distributeTextSpan(
+                styled,
+                width: maxWidth,
+                direction: direction,
+                scaler: TextScaler.linear(
+                  editorState.editorStyle.textScaleFactor,
                 ),
               );
-            }
-            // AppFlowy 同时用此回调修饰单个格式分段；只有完整树参与行布局。
-            if (span.children == null) return styled;
-            if (widget.inlinePrefix != null && node.delta!.isEmpty) {
-              styled = styled.copyWith(
-                children: [
-                  TextSpan(
-                    text: placeholderText,
-                    style: placeholderTextStyleWithTextSpan(textSpan: span),
-                  ),
-                ],
-              );
-            }
-            // 当前宿主只提供图标，投影继续负责字号、颜色、换行及原子偏移，不缓存初始服务。
-            styled = _flow.project(
-              styled,
-              prefix: widget.inlinePrefix,
-              mentionIconResolver: EditorCommandContext.of(
-                editorState,
-              ).services.mentionIconResolver,
-            );
-            if (!distributed) return styled;
-            return distributeTextSpan(
-              styled,
-              width: constraints.maxWidth,
-              direction: direction,
-              scaler: TextScaler.linear(
-                editorState.editorStyle.textScaleFactor,
-              ),
-            );
-          },
-          cursorColor: editorState.editorStyle.cursorColor,
-          selectionColor: editorState.editorStyle.selectionColor,
-          cursorWidth: editorState.editorStyle.cursorWidth,
-        );
       },
+      cursorColor: editorState.editorStyle.cursorColor,
+      selectionColor: editorState.editorStyle.selectionColor,
+      cursorWidth: editorState.editorStyle.cursorWidth,
     );
+
+    Widget text = distributed
+        ? LayoutBuilder(
+            builder: (context, constraints) =>
+                buildRichText(constraints.maxWidth),
+          )
+        : buildRichText(null);
     if (marker != null) {
       text = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,27 +700,46 @@ class _CollabTextBlockState extends State<_CollabTextBlock>
       );
     }
     if (node.type == QuoteBlockKeys.type) {
-      text = Container(
-        decoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(
-              color:
-                  parseCollabBlockColor(
-                    node.attributes[csesBlockBorderColorAttribute] as String?,
-                  ) ??
-                  const Color(0xff00bcf0),
-              width: 3,
+      final standard = widget.standard;
+      if (!distributed &&
+          standard is QuoteBlockComponentBuilder &&
+          standard.iconBuilder != null) {
+        text = IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            textDirection: direction,
+            children: [
+              standard.iconBuilder!(context, node),
+              Expanded(child: text),
+            ],
+          ),
+        );
+      } else {
+        text = Container(
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(
+                color:
+                    parseCollabBlockColor(
+                      node.attributes[csesBlockBorderColorAttribute] as String?,
+                    ) ??
+                    const Color(0xff00bcf0),
+                width: 3,
+              ),
             ),
           ),
-        ),
-        padding: const EdgeInsets.only(left: 8),
-        child: text,
-      );
+          padding: const EdgeInsets.only(left: 8),
+          child: text,
+        );
+      }
     }
     Widget child = Container(
       key: blockComponentKey,
       decoration: withBackgroundColor ? decoration : null,
       padding: padding,
+      alignment: marker == null && node.type != QuoteBlockKeys.type
+          ? alignment
+          : null,
       width: double.infinity,
       child: text,
     );
