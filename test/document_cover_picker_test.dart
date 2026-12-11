@@ -71,4 +71,30 @@ void main() {
     // 图库为空时明确抛 StateError。
     expect(() => pickRandomDocumentCover(groups: const []), throwsStateError);
   });
+
+  test('extraImages 按 url 去重后追加到随机池尾部，并参与 excludeUrl 防重', () {
+    const mountain = DocumentCoverImage(
+      'daily-guidance-mountain',
+      '默认雪山',
+      'https://jqdl-image.oss-cn-zhangjiakou.aliyuncs.com/daily_guidance_mountain.png',
+      'https://jqdl-image.oss-cn-zhangjiakou.aliyuncs.com/daily_guidance_mountain.png',
+    );
+    final duplicateFromCatalog = documentCoverGroups.first.items.first;
+
+    // 24 张图库 + 1 张雪山 = 25 张；重复的图库项被去重，下标 24 命中雪山。
+    final pickedMountain = pickRandomDocumentCover(
+      extraImages: [duplicateFromCatalog, mountain, mountain],
+      random: _StubRandom([24]),
+    );
+    expect(pickedMountain.url, mountain.url);
+
+    // 排除雪山后，下标 24 对 24 取模回到首图，不再连续命中雪山。
+    final next = pickRandomDocumentCover(
+      excludeUrl: mountain.url,
+      extraImages: const [mountain],
+      random: _StubRandom([24]),
+    );
+    expect(next.url, isNot(mountain.url));
+    expect(next.url, duplicateFromCatalog.url);
+  });
 }

@@ -83,12 +83,15 @@ void main() {
         final image = tester.widget<Image>(
           find.byKey(const ValueKey('journal-cover-image')),
         );
-        final catalogUrls = {
+        const mountainUrl =
+            'https://jqdl-image.oss-cn-zhangjiakou.aliyuncs.com/daily_guidance_mountain.png';
+        final allowedUrls = {
           for (final group in documentCoverGroups)
             for (final item in group.items) item.url,
+          mountainUrl,
         };
         expect(image.image, isA<NetworkImage>());
-        expect(catalogUrls, contains((image.image as NetworkImage).url));
+        expect(allowedUrls, contains((image.image as NetworkImage).url));
         expect(image.alignment, Alignment.topCenter);
         expect(editCoverSize.width, editorWidth);
         final text = List.filled(
@@ -323,13 +326,17 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('每次新打开编辑页随机选图库原图且不与上次重复，直接预览仍兜底本地雪山', (tester) async {
+  testWidgets('每次新打开编辑页从图库及默认雪山（共25张）随机选图且不与上次重复，直接预览仍兜底本地雪山', (tester) async {
     LocalJournalPage.resetLastRandomCoverForTest();
     addTearDown(LocalJournalPage.resetLastRandomCoverForTest);
-    final catalogUrls = {
+    const mountainUrl =
+        'https://jqdl-image.oss-cn-zhangjiakou.aliyuncs.com/daily_guidance_mountain.png';
+    final allowedUrls = {
       for (final group in documentCoverGroups)
         for (final item in group.items) item.url,
+      mountainUrl,
     };
+    expect(allowedUrls, hasLength(25));
     final store = _Store()..value = threeSectionDraft(DateTime(2026, 10, 22));
 
     Future<String> openEditAndReadCoverUrl(math.Random random) async {
@@ -344,15 +351,16 @@ void main() {
       );
       expect(image.alignment, Alignment.topCenter);
       final url = (image.image as NetworkImage).url;
-      expect(catalogUrls, contains(url));
+      expect(allowedUrls, contains(url));
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       return url;
     }
 
-    // 即使两次传入相同随机种子，防连抽机制也保证连续两次打开不重复。
-    final firstUrl = await openEditAndReadCoverUrl(math.Random(7));
-    final secondUrl = await openEditAndReadCoverUrl(math.Random(7));
+    // 命中第 25 张（默认雪山图）后，下一次打开仍避开雪山不连抽。
+    final firstUrl = await openEditAndReadCoverUrl(_FixedIndexRandom(24));
+    expect(firstUrl, mountainUrl);
+    final secondUrl = await openEditAndReadCoverUrl(_FixedIndexRandom(24));
     expect(secondUrl, isNot(firstUrl));
 
     // 直接预览模式仍使用本地雪山资源兜底。
@@ -372,4 +380,22 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
+}
+
+/// 固定返回指定下标的随机数替身，用于稳定命中随机池边界项。
+final class _FixedIndexRandom implements math.Random {
+  /// [index] 为期望命中的下标，按候选上限取模。
+  const _FixedIndexRandom(this.index);
+
+  /// 固定目标下标。
+  final int index;
+
+  @override
+  int nextInt(int max) => index % max;
+
+  @override
+  double nextDouble() => 0;
+
+  @override
+  bool nextBool() => false;
 }

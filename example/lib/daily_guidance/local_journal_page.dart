@@ -142,12 +142,21 @@ class _LocalJournalPageState extends State<LocalJournalPage>
   /// 本次页面会话固定的随机封面原图地址；直接预览打开时为 null，沿用本地雪山兜底。
   late final String? _coverUrl;
 
-  /// 为新打开的编辑页从公共图库随机抽取一张原图，排除上一次打开选中的封面。
+  /// 默认雪山图网络地址，作为示例编辑页随机池的第 25 张候选，不修改公共图库清单。
+  static const _defaultMountainCover = DocumentCoverImage(
+    'daily-guidance-mountain',
+    '默认雪山',
+    'https://jqdl-image.oss-cn-zhangjiakou.aliyuncs.com/daily_guidance_mountain.png',
+    'https://jqdl-image.oss-cn-zhangjiakou.aliyuncs.com/daily_guidance_mountain.png',
+  );
+
+  /// 为新打开的编辑页从公共图库（24 张）及默认雪山图（共 25 张）随机抽取一张原图，排除上一次打开选中的封面。
   /// [random] 可选随机数生成器，缺省使用系统随机；返回值立即记录为下次排除目标。
   static String _pickSessionCoverUrl({math.Random? random}) {
     final selected = pickRandomDocumentCover(
       excludeUrl: _lastRandomCoverUrl,
       random: random,
+      extraImages: const [_defaultMountainCover],
     );
     _lastRandomCoverUrl = selected.url;
     return selected.url;
