@@ -1,5 +1,7 @@
 # 验证索引
 
+- [日导向编辑器默认随机头图（2026-12-11）](daily-guidance-random-cover-20261211/report.md)
+
 - [文档封面公共图库替换（2026-12-08）](document-cover-gallery-20261208/report.md)
 
 - [Android 原输入区键盘恢复（2026-12-07）](keyboard-reopen-20261207/report.md)

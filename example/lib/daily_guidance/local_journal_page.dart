@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:applowy_editor_fork/applowy_editor_fork.dart';
 import 'package:cses_editor/cses_editor.dart';
@@ -56,6 +57,7 @@ class LocalJournalPage extends StatefulWidget {
   /// [currentUser] 是宿主提供的当前用户资料，仅预览封面下展示；null 不显示用户栏。
   /// [imageActions]借用宿主图片分享端口，默认使用当前平台实现，不持有账号。
   /// [poster] 选择公司海报，省略时使用日记纸。
+  /// [coverRandom] 可选随机数生成器，用于编辑模式随机默认封面；缺省使用系统随机，测试可注入固定种子。
   /// 服务存储 ApiJournalStore 使用显式保存，其他本地存储保留原自动保存行为。
   const LocalJournalPage({
     super.key,
@@ -68,7 +70,17 @@ class LocalJournalPage extends StatefulWidget {
     this.currentUser,
     this.imageActions = const JournalImageActions(),
     this.poster,
+    this.coverRandom,
   });
+
+  /// 仅测试调用，清空跨次打开编辑页的防连续重复记录，不影响已挂载页面。
+  @visibleForTesting
+  static void resetLastRandomCoverForTest() {
+    _LocalJournalPageState._lastRandomCoverUrl = null;
+  }
+
+  /// 编辑模式随机选择默认封面时借用的随机数生成器，缺省由系统随机产生。
+  final math.Random? coverRandom;
 
   /// 编辑、预览和分享共用的公司海报。
   final CompanyJournalPoster? poster;
@@ -123,6 +135,23 @@ class _LocalJournalPageState extends State<LocalJournalPage>
 
   /// 在初始化时捕获的模式，不跟随后续组件参数改变。
   late final JournalPageMode _mode;
+
+  /// 记录上一次打开编辑页随机选中的原图地址，用于避免连续两次打开重复。
+  static String? _lastRandomCoverUrl;
+
+  /// 本次页面会话固定的随机封面原图地址；直接预览打开时为 null，沿用本地雪山兜底。
+  late final String? _coverUrl;
+
+  /// 为新打开的编辑页从公共图库随机抽取一张原图，排除上一次打开选中的封面。
+  /// [random] 可选随机数生成器，缺省使用系统随机；返回值立即记录为下次排除目标。
+  static String _pickSessionCoverUrl({math.Random? random}) {
+    final selected = pickRandomDocumentCover(
+      excludeUrl: _lastRandomCoverUrl,
+      random: random,
+    );
+    _lastRandomCoverUrl = selected.url;
+    return selected.url;
+  }
 
   /// 当前海报会话的本地时间，编辑、预览和分享使用同一问候时段。
   late final DateTime _posterOpenedAt = DateTime.now();
@@ -209,6 +238,9 @@ class _LocalJournalPageState extends State<LocalJournalPage>
   void initState() {
     super.initState();
     _mode = widget.mode;
+    _coverUrl = _mode == JournalPageMode.edit
+        ? _pickSessionCoverUrl(random: widget.coverRandom)
+        : null;
     _sessionIdentity = widget.sessionIdentity?.call();
     _mentionDirectory =
         widget.mentionDirectory ?? const EmptyMentionDirectory();
@@ -523,6 +555,7 @@ class _LocalJournalPageState extends State<LocalJournalPage>
             ? const SizedBox.shrink()
             : _JournalHeader(
                 title: _title,
+                coverUrl: _coverUrl,
                 currentUser: widget.currentUser,
                 services: _services,
                 date: journal.date,
@@ -1018,7 +1051,10 @@ class _LocalJournalPageState extends State<LocalJournalPage>
                         Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 680),
-                            child: _JournalCover(title: _title),
+                            child: _JournalCover(
+                              title: _title,
+                              coverUrl: _coverUrl,
+                            ),
                           ),
                         ),
                       ListenableBuilder(
@@ -1248,13 +1284,28 @@ class _JournalPreviewActions extends StatelessWidget {
   );
 }
 
-/// 编辑和预览共用的雪山封面，素材随宿主打包，不进入草稿或发起网络请求。
+/// 编辑和预览共用的封面；传入 [coverUrl] 时顶部对齐加载图库原图，缺省兜底本地雪山素材。
 class _JournalCover extends StatelessWidget {
-  /// 构建固定封面，不持有编辑会话或外部图片资源。
-  const _JournalCover({this.title = '成果导向'});
+  /// [title] 为与 orientType 一致的封面标题；[coverUrl] 为可选原图地址，null 兜底本地雪山。
+  /// 不持有编辑会话或外部图片资源，加载中和失败均展示同尺寸渐变背景。
+  const _JournalCover({this.title = '成果导向', this.coverUrl});
 
   /// 与接口 orientType 一致的封面文字，不改变模板正文。
   final String title;
+
+  /// 本次编辑会话随机选定的封面原图地址；null 时使用本地雪山资源。
+  final String? coverUrl;
+
+  /// 加载与失败共用的底色渐变，保证网络加载期间标题仍具对比度。
+  static const _fallback = DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xffc6a9ad), Color(0xff26394c)],
+      ),
+    ),
+  );
 
   /// 使用[context]的可用宽度和字号安排图片与标题，底部渐变保证文字对比度。
   @override
@@ -1270,22 +1321,27 @@ class _JournalCover extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                'assets/images/daily_guidance_mountain.png',
-                key: const ValueKey('journal-cover-image'),
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, -.3),
-                excludeFromSemantics: true,
-                errorBuilder: (_, error, stackTrace) => const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xffc6a9ad), Color(0xff26394c)],
-                    ),
-                  ),
+              _fallback,
+              if (coverUrl != null)
+                Image.network(
+                  coverUrl!,
+                  key: const ValueKey('journal-cover-image'),
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, error, stackTrace) =>
+                      const SizedBox.shrink(),
+                )
+              else
+                Image.asset(
+                  'assets/images/daily_guidance_mountain.png',
+                  key: const ValueKey('journal-cover-image'),
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -.3),
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, error, stackTrace) =>
+                      const SizedBox.shrink(),
                 ),
-              ),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -1424,12 +1480,14 @@ class _JournalPreviewUserInfo extends StatelessWidget {
 class _JournalHeader extends StatelessWidget {
   /// [date]为YYYY-MM-DD，[title]与 orientType 对应；[chooseDate]控制日历，
   /// [onChoose]为空时只读，[onDate]提交所选日期。
-  /// [showCover] 默认包含封面，页面固定封面后关闭；[currentUser] 是预览专属资料，默认隐藏。
+  /// [showCover] 默认包含封面，页面固定封面后关闭；[coverUrl] 为编辑会话随机原图，null 兜底雪山。
+  /// [currentUser] 是预览专属资料，默认隐藏。
   /// [services] 借用宿主头像端口，默认空服务，不创建账号或客户端。
   const _JournalHeader({
     required this.date,
     this.title = '成果导向',
     this.showCover = true,
+    this.coverUrl,
     this.currentUser,
     this.services = const CollabHostServices(),
     required this.chooseDate,
@@ -1439,6 +1497,9 @@ class _JournalHeader extends StatelessWidget {
 
   /// true 时包含分享图封面；页面已固定封面时传 false。
   final bool showCover;
+
+  /// 与原编辑会话一致的封面原图地址；null 兜底本地雪山。
+  final String? coverUrl;
 
   /// 已保存的记录日期。
   final String date;
@@ -1483,7 +1544,7 @@ class _JournalHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (showCover) _JournalCover(title: title),
+        if (showCover) _JournalCover(title: title, coverUrl: coverUrl),
         if (currentUser case final user?)
           _JournalPreviewUserInfo(user: user, services: services),
         const SizedBox(height: 24),

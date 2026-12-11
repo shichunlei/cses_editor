@@ -1,17 +1,20 @@
-import 'journal_test_preview.dart';
-import 'fixtures.dart';
-import 'package:cses_offline_example/daily_guidance/local_journal_page.dart';
-import 'package:cses_offline_example/daily_guidance/journal_store.dart';
-import 'package:cses_offline_example/daily_guidance/journal_draft.dart';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:applowy_editor_fork/applowy_editor_fork.dart';
+import 'package:cses_editor/cses_editor.dart';
+import 'package:cses_offline_example/daily_guidance/journal_draft.dart';
 import 'package:cses_offline_example/daily_guidance/journal_ruled_content.dart';
+import 'package:cses_offline_example/daily_guidance/journal_store.dart';
 import 'package:cses_offline_example/daily_guidance/journal_surface.dart';
+import 'package:cses_offline_example/daily_guidance/local_journal_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fixtures.dart';
+import 'journal_test_preview.dart';
 
 /// 页面回归使用的可失败持久快照存储。
 class _Store implements JournalStore {
@@ -80,10 +83,13 @@ void main() {
         final image = tester.widget<Image>(
           find.byKey(const ValueKey('journal-cover-image')),
         );
-        expect(
-          (image.image as AssetImage).assetName,
-          'assets/images/daily_guidance_mountain.png',
-        );
+        final catalogUrls = {
+          for (final group in documentCoverGroups)
+            for (final item in group.items) item.url,
+        };
+        expect(image.image, isA<NetworkImage>());
+        expect(catalogUrls, contains((image.image as NetworkImage).url));
+        expect(image.alignment, Alignment.topCenter);
         expect(editCoverSize.width, editorWidth);
         final text = List.filled(
           6,
@@ -313,6 +319,56 @@ void main() {
       });
     }
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('每次新打开编辑页随机选图库原图且不与上次重复，直接预览仍兜底本地雪山', (tester) async {
+    LocalJournalPage.resetLastRandomCoverForTest();
+    addTearDown(LocalJournalPage.resetLastRandomCoverForTest);
+    final catalogUrls = {
+      for (final group in documentCoverGroups)
+        for (final item in group.items) item.url,
+    };
+    final store = _Store()..value = threeSectionDraft(DateTime(2026, 10, 22));
+
+    Future<String> openEditAndReadCoverUrl(math.Random random) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LocalJournalPage(store: store, coverRandom: random),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final image = tester.widget<Image>(
+        find.byKey(const ValueKey('journal-cover-image')),
+      );
+      expect(image.alignment, Alignment.topCenter);
+      final url = (image.image as NetworkImage).url;
+      expect(catalogUrls, contains(url));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      return url;
+    }
+
+    // 即使两次传入相同随机种子，防连抽机制也保证连续两次打开不重复。
+    final firstUrl = await openEditAndReadCoverUrl(math.Random(7));
+    final secondUrl = await openEditAndReadCoverUrl(math.Random(7));
+    expect(secondUrl, isNot(firstUrl));
+
+    // 直接预览模式仍使用本地雪山资源兜底。
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocalJournalPage(store: store, mode: JournalPageMode.preview),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final previewImage = tester.widget<Image>(
+      find.byKey(const ValueKey('journal-cover-image')),
+    );
+    expect(
+      (previewImage.image as AssetImage).assetName,
+      'assets/images/daily_guidance_mountain.png',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });

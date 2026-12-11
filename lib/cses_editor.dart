@@ -60,7 +60,10 @@ export 'src/model/collab_person_card.dart' show CollabPersonCardData;
 export 'src/ui/modal/editor_resource_scope.dart'
     show EditorResourceStatus, EditorResourceTracker, EditorResourceScope;
 
-// 宿主封面操作复用资源面板和输入会话；业务草稿及保存仍由宿主持有。
+// 宿主封面操作复用资源面板、静态图库清单和输入会话；业务草稿及保存仍由宿主持有。
+export 'src/model/document_cover_catalog.dart'
+    show DocumentCoverImage, DocumentCoverGroup, documentCoverGroups;
+export 'src/model/document_cover_picker.dart' show pickRandomDocumentCover;
 export 'src/editor/editor_media_source_sheet.dart'
     show showEditorMediaSourceSheet;
 export 'src/editor/editor_shortcut_toolbar.dart' show runEditorHeaderAction;

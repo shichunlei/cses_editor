@@ -117,11 +117,6 @@ class _JournalSharePageState extends State<JournalSharePage> {
         );
       }
       if (!mounted || !_current()) return;
-      await precacheImage(
-        const AssetImage('assets/images/daily_guidance_mountain.png'),
-        context,
-      );
-      if (!_current()) return;
       await WidgetsBinding.instance.endOfFrame;
       if (!_current()) return;
       // 全文已一次排版；等待文内图片及头像完成加载，再进行最终绘制。
