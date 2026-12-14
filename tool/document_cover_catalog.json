@@ -1,5 +1,113 @@
 [
   {
+    "id": "guidance",
+    "title": "领航意象",
+    "items": [
+      {
+        "id": "guidance-dawn-lighthouse",
+        "label": "晨曦灯塔",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d031a02064c2ba4e54a.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5c1df69aace18afc8da3.jpg"
+      },
+      {
+        "id": "guidance-ridge-path",
+        "label": "云巅行道",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d960489121a393c2f24.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d161a02064c2ba4e564.jpg"
+      },
+      {
+        "id": "guidance-star-compass",
+        "label": "暮海星盘",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d960489121a393c2f28.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d960489121a393c2f26.jpg"
+      },
+      {
+        "id": "guidance-forest-beacon",
+        "label": "破雾晨路",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d970489121a393c2f2d.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d970489121a393c2f2a.jpg"
+      },
+      {
+        "id": "guidance-centered-sunrise",
+        "label": "海天旭日",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d980489121a393c2f33.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d970489121a393c2f30.jpg"
+      },
+      {
+        "id": "guidance-summit-beacon",
+        "label": "雪峰明灯",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d980489121a393c2f37.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d980489121a393c2f35.jpg"
+      },
+      {
+        "id": "guidance-polaris-arch",
+        "label": "星河航标",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d990489121a393c2f3b.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d980489121a393c2f39.jpg"
+      },
+      {
+        "id": "guidance-avenue-light",
+        "label": "林径通幽",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d990489121a393c2f3f.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d990489121a393c2f3d.jpg"
+      }
+    ]
+  },
+  {
+    "id": "dao",
+    "title": "东方禅意",
+    "items": [
+      {
+        "id": "dao-misty-bamboo",
+        "label": "清风墨竹",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9a0489121a393c2f45.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9a0489121a393c2f42.jpg"
+      },
+      {
+        "id": "dao-pine-clouds",
+        "label": "松云问道",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9b0489121a393c2f4a.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9a0489121a393c2f48.jpg"
+      },
+      {
+        "id": "dao-flowing-water",
+        "label": "上善若水",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9b0489121a393c2f4e.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9b0489121a393c2f4c.jpg"
+      },
+      {
+        "id": "dao-misty-peaks",
+        "label": "道法自然",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9c0489121a393c2f52.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9c0489121a393c2f50.jpg"
+      },
+      {
+        "id": "dao-cloud-harmony",
+        "label": "云海太极",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9d0489121a393c2f58.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9d0489121a393c2f55.jpg"
+      },
+      {
+        "id": "dao-ink-lotus",
+        "label": "静水青莲",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9e0489121a393c2f5d.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9e0489121a393c2f5b.jpg"
+      },
+      {
+        "id": "dao-centered-boat",
+        "label": "孤舟澄江",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9f0489121a393c2f61.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9e0489121a393c2f5f.jpg"
+      },
+      {
+        "id": "dao-valley-waterfall",
+        "label": "空谷听泉",
+        "previewUrl": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5da00489121a393c2f66.jpg",
+        "url": "https://picture.jinqidongli.com/5ffd465e263864787b87aa01/6b1f5d9f0489121a393c2f63.jpg"
+      }
+    ]
+  },
+  {
     "id": "nature",
     "title": "自然风光",
     "items": [

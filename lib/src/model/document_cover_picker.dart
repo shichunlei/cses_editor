@@ -6,7 +6,7 @@ import 'package:cses_editor/src/model/document_cover_catalog.dart';
 ///
 /// [excludeUrl] 为可选的原图 URL；非空且排除后仍有候选时将其排除，用于避免连续打开重复。
 /// [random] 为可选随机数生成器，缺省创建临时 [math.Random]；测试可注入固定种子复现结果。
-/// [groups] 为候选分组清单，缺省使用内置 [documentCoverGroups] 全部 3 组共 24 张图。
+/// [groups] 为候选分组清单，缺省使用 [documentCoverGroups] 中的全部图片。
 /// [extraImages] 为可选额外候选物料，默认空列表；按原图 `url` 去重后追加到候选尾部，不修改公共图库清单。
 /// 返回选中的 [DocumentCoverImage]（调用方应使用其 `url` 作为原图地址，不写入 `previewUrl`）。
 /// 若 [groups] 与 [extraImages] 合并后无任何候选物料则抛出 [StateError]。

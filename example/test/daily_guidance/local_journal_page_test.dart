@@ -326,7 +326,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('每次新打开编辑页从图库及默认雪山（共25张）随机选图且不与上次重复，直接预览仍兜底本地雪山', (tester) async {
+  testWidgets('每次新打开编辑页从图库及默认雪山随机选图且不与上次重复，直接预览仍兜底本地雪山', (tester) async {
     LocalJournalPage.resetLastRandomCoverForTest();
     addTearDown(LocalJournalPage.resetLastRandomCoverForTest);
     const mountainUrl =
@@ -336,7 +336,10 @@ void main() {
         for (final item in group.items) item.url,
       mountainUrl,
     };
-    expect(allowedUrls, hasLength(25));
+    final mountainIndex = documentCoverGroups
+        .expand((group) => group.items)
+        .length;
+    expect(allowedUrls, hasLength(mountainIndex + 1));
     final store = _Store()..value = threeSectionDraft(DateTime(2026, 10, 22));
 
     Future<String> openEditAndReadCoverUrl(math.Random random) async {
@@ -357,10 +360,14 @@ void main() {
       return url;
     }
 
-    // 命中第 25 张（默认雪山图）后，下一次打开仍避开雪山不连抽。
-    final firstUrl = await openEditAndReadCoverUrl(_FixedIndexRandom(24));
+    // 命中末尾的默认雪山图后，下一次打开仍避开雪山不连抽。
+    final firstUrl = await openEditAndReadCoverUrl(
+      _FixedIndexRandom(mountainIndex),
+    );
     expect(firstUrl, mountainUrl);
-    final secondUrl = await openEditAndReadCoverUrl(_FixedIndexRandom(24));
+    final secondUrl = await openEditAndReadCoverUrl(
+      _FixedIndexRandom(mountainIndex),
+    );
     expect(secondUrl, isNot(firstUrl));
 
     // 直接预览模式仍使用本地雪山资源兜底。

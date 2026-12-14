@@ -29,14 +29,20 @@ final class _StubRandom implements math.Random {
 
 /// 验证公共封面图库公开导出与随机选图纯函数的防重、边界及异常处理。
 void main() {
-  test('公开入口导出全部 3 组共 24 张原图并可随机抽取', () {
+  test('公开入口按顺序导出全部封面分组，原图不重复且可随机抽取', () {
     final all = <DocumentCoverImage>[
       for (final group in documentCoverGroups) ...group.items,
     ];
-    expect(documentCoverGroups, hasLength(3));
-    expect(all, hasLength(24));
+    expect(documentCoverGroups.map((group) => group.id), [
+      'guidance',
+      'dao',
+      'nature',
+      'art',
+      'space',
+    ]);
+    expect(all, hasLength(40));
     final allUrls = {for (final item in all) item.url};
-    expect(allUrls, hasLength(24));
+    expect(allUrls, hasLength(all.length));
 
     final picked = pickRandomDocumentCover(random: math.Random(42));
     expect(allUrls, contains(picked.url));
@@ -81,18 +87,21 @@ void main() {
     );
     final duplicateFromCatalog = documentCoverGroups.first.items.first;
 
-    // 24 张图库 + 1 张雪山 = 25 张；重复的图库项被去重，下标 24 命中雪山。
+    // 重复的图库项被去重，公共图库之后的第一项应命中雪山。
+    final mountainIndex = documentCoverGroups
+        .expand((group) => group.items)
+        .length;
     final pickedMountain = pickRandomDocumentCover(
       extraImages: [duplicateFromCatalog, mountain, mountain],
-      random: _StubRandom([24]),
+      random: _StubRandom([mountainIndex]),
     );
     expect(pickedMountain.url, mountain.url);
 
-    // 排除雪山后，下标 24 对 24 取模回到首图，不再连续命中雪山。
+    // 排除雪山后，同一下标取模回到首图。
     final next = pickRandomDocumentCover(
       excludeUrl: mountain.url,
       extraImages: const [mountain],
-      random: _StubRandom([24]),
+      random: _StubRandom([mountainIndex]),
     );
     expect(next.url, isNot(mountain.url));
     expect(next.url, duplicateFromCatalog.url);
